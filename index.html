@@ -69,7 +69,7 @@
         </div>
       </div>
 
-      <nav class="nav-list">
+<nav class="nav-list">
         <button class="nav-btn active" data-view="dashboard" title="Dashboard">
           <span class="ico-3d ico-gold">🏠</span>
           <span class="nav-label">Dashboard</span>
@@ -78,26 +78,46 @@
           <span class="ico-3d ico-green">✅</span>
           <span class="nav-label">Presensi Siswa</span>
         </button>
+        <button class="nav-btn" data-view="recap" title="Rekap Presensi Siswa">
+          <span class="ico-3d ico-purple">📊</span>
+          <span class="nav-label">Rekap Presensi Siswa</span>
+        </button>
         <button class="nav-btn" data-view="violations" title="Pelanggaran">
           <span class="ico-3d ico-red">⚠️</span>
           <span class="nav-label">Pelanggaran</span>
         </button>
-        <button class="nav-btn" data-view="master" title="Data Siswa & Master">
-          <span class="ico-3d ico-blue">📚</span>
-          <span class="nav-label">Data Siswa & Master</span>
+        <a class="nav-btn" href="portal.html" title="Portal Orang Tua" style="text-decoration:none;">
+          <span class="ico-3d ico-purple">👨‍👩‍👧</span>
+          <span class="nav-label">Portal Orang Tua</span>
+        </a>
+        <button class="nav-btn" data-view="profile" title="Profil & PDF">
+          <span class="ico-3d ico-cyan">👤</span>
+          <span class="nav-label">Profil & PDF</span>
         </button>
         <a class="nav-btn" href="kartu.html" title="Cetak Kartu QR" style="text-decoration:none;">
           <span class="ico-3d ico-cyan">🪪</span>
           <span class="nav-label">Cetak Kartu QR</span>
         </a>
-        <a class="nav-btn" href="portal.html" title="Portal Orang Tua" style="text-decoration:none;">
-          <span class="ico-3d ico-purple">👨‍👩‍👧</span>
-          <span class="nav-label">Portal Orang Tua</span>
-        </a>
         <button class="nav-btn hidden" id="navAdmin" data-view="admin" title="Admin & Backup">
           <span class="ico-3d ico-purple">🛡️</span>
           <span class="nav-label">Admin & Backup</span>
         </button>
+        <button class="nav-btn" data-view="bk" title="Guru BK">
+          <span class="ico-3d ico-purple">🧠</span>
+          <span class="nav-label">Guru BK</span>
+        </button>
+        <button class="nav-btn" data-view="kesiswaan" title="Kesiswaan">
+          <span class="ico-3d ico-gold">🏛️</span>
+          <span class="nav-label">Kesiswaan</span>
+        </button>
+        <button class="nav-btn" data-view="master" title="Data Siswa & Master">
+          <span class="ico-3d ico-blue">📚</span>
+          <span class="nav-label">Data Siswa & Master</span>
+        </button>
+        <button class="nav-btn" data-view="masterVio" title="Master Pelanggaran">
+          <span class="ico-3d ico-red">⚙️</span>
+          <span class="nav-label">Master Pelanggaran</span>
+        </button>        
       </nav>
     </aside>
 
@@ -383,6 +403,225 @@
               <table>
                 <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Modul</th></tr></thead>
                 <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <!-- ==================== 1. PANEL: REKAP PRESENSI SISWA ==================== -->
+        <section id="panel-recap" class="view-panel hidden">
+          <div class="card dash-card-glow">
+            <h3>📊 Rekap Presensi Siswa</h3>
+            <div class="pill-tabs" id="recapTabs">
+              <button type="button" class="pill-tab active" data-tab="persiswa" onclick="switchRecapTab('persiswa')">1. Rekap Persiswa</button>
+              <button type="button" class="pill-tab" data-tab="harian" onclick="switchRecapTab('harian')">2. Rekap Harian</button>
+              <button type="button" class="pill-tab" data-tab="mingguan" onclick="switchRecapTab('mingguan')">3. Rekap Mingguan</button>
+              <button type="button" class="pill-tab" data-tab="bulanan" onclick="switchRecapTab('bulanan')">4. Rekap Bulanan</button>
+              <button type="button" class="pill-tab" data-tab="semester" onclick="switchRecapTab('semester')">5. Rekap Semester</button>
+            </div>
+
+            <div class="form-row" style="align-items:flex-end; margin-top:16px;">
+              <div class="form-group">
+                <label for="recapClass">Kelas</label>
+                <select id="recapClass" onchange="populateRecapStudents()"></select>
+              </div>
+              <div class="form-group" id="recapStudentWrap">
+                <label for="recapStudent">Nama Siswa</label>
+                <select id="recapStudent"></select>
+              </div>
+              <div class="form-group hidden" id="recapDateWrap">
+                <label for="recapDate">Tanggal / Periode</label>
+                <input id="recapDate" type="date" />
+              </div>
+              <div class="form-group" style="display:flex; gap:10px;">
+                <button type="button" class="btn-gold-pill" style="margin-top:0;" onclick="loadRecapData()">🔍 Tampilkan</button>
+                <button type="button" class="btn-purple-pill no-print" onclick="window.print()">🖨️ Cetak</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card dash-card-glow" id="recapResultCard">
+            <div id="recapResultArea" style="color:var(--text-muted); text-align:center; padding:24px 0;">
+              Pilih tab & filter di atas lalu klik <strong>Tampilkan</strong>.
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. PANEL: PROFIL & PDF ==================== -->
+        <section id="panel-profile" class="view-panel hidden">
+          <div class="card dash-card-glow no-print">
+            <h3>👤 Profil & Riwayat Kedisiplinan Siswa</h3>
+            <div class="form-row" style="align-items:flex-end;">
+              <div class="form-group">
+                <label for="profClass">Pilih Siswa</label>
+                <select id="profClass" onchange="populateProfileStudents()" style="margin-bottom:8px;">
+                  <option value="">-- Filter Kelas (Semua Kelas) --</option>
+                </select>
+                <select id="profStudent"></select>
+              </div>
+              <div class="form-group" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-purple-pill" onclick="loadStudentProfile()">🟣 Tampilkan Profil</button>
+                <button type="button" class="btn-gold-pill" style="margin-top:0; width:auto; padding:10px 22px;" onclick="window.print()">📄 Cetak PDF A4</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card dash-card-glow hidden" id="profResultCard">
+            <div id="profResultArea"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. PANEL: PENANGANAN GURU BK ==================== -->
+        <section id="panel-bk" class="view-panel hidden">
+          <div class="card dash-card-glow">
+            <h3>🧠 Penanganan Guru BK (Catatan Rahasia)</h3>
+            <form id="bkForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Siswa</label>
+                  <select id="bkClass" onchange="populateBkStudents()" style="margin-bottom:8px;">
+                    <option value="">-- Filter Kelas (Semua Kelas) --</option>
+                  </select>
+                  <select id="bkStudent" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="bkDate">Tanggal</label>
+                  <input id="bkDate" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label for="bkStatus">Status</label>
+                  <select id="bkStatus">
+                    <option value="Dalam Proses">Dalam Proses</option>
+                    <option value="Pembinaan">Pembinaan</option>
+                    <option value="Selesai">Selesai</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="bkNotes" class="label-gold">Catatan Konseling (Rahasia)</label>
+                <textarea id="bkNotes" placeholder="Hanya dapat diakses Admin & Guru BK..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="bkPlan" class="label-gold">Rencana Tindak Lanjut</label>
+                <input id="bkPlan" type="text" placeholder="Langkah pembinaan berikutnya" />
+              </div>
+              <button type="submit" class="btn-gold-pill" style="width:auto; padding:11px 26px;">💾 Simpan Catatan BK</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 4. PANEL: PENANGANAN KESISWAAN ==================== -->
+        <section id="panel-kesiswaan" class="view-panel hidden">
+          <div class="card dash-card-glow">
+            <h3>📋 Penanganan Kesiswaan</h3>
+            <form id="kesiswaanForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Siswa</label>
+                  <select id="kesClass" onchange="populateKesStudents()" style="margin-bottom:8px;">
+                    <option value="">-- Filter Kelas (Semua Kelas) --</option>
+                  </select>
+                  <select id="kesStudent" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="kesDate">Tanggal</label>
+                  <input id="kesDate" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label for="kesType">Jenis Masalah</label>
+                  <select id="kesType">
+                    <option value="Ketidakhadiran Berulang">Ketidakhadiran Berulang</option>
+                    <option value="Pelanggaran Tata Tertib">Pelanggaran Tata Tertib</option>
+                    <option value="Panggilan Orang Tua">Panggilan Orang Tua</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="kesNotes" class="label-gold">Klarifikasi / Keterangan</label>
+                <textarea id="kesNotes" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="kesAction" class="label-gold">Tindakan yang Diambil</label>
+                <input id="kesAction" type="text" />
+              </div>
+              <button type="submit" class="btn-gold-pill" style="width:auto; padding:11px 26px;">💾 Simpan Penanganan</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 5. PANEL: MASTER PELANGGARAN ==================== -->
+        <section id="panel-masterVio" class="view-panel hidden">
+          <!-- Tambah / Edit Jenis -->
+          <div class="card dash-card-glow">
+            <h3>📁 Tambah / Edit Jenis Pelanggaran</h3>
+            <form id="vioTypeForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vtCode" class="label-gold">Kode Jenis *</label>
+                  <input id="vtCode" type="text" placeholder="Contoh: A" required />
+                </div>
+                <div class="form-group">
+                  <label for="vtName" class="label-gold">Nama Jenis Pelanggaran *</label>
+                  <input id="vtName" type="text" placeholder="Contoh: Kedisiplinan Waktu" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-gold-pill" style="width:auto; padding:10px 24px;">💾 Simpan Jenis</button>
+            </form>
+          </div>
+
+          <!-- Tambah / Edit Uraian -->
+          <div class="card dash-card-glow">
+            <h3>📝 Tambah / Edit Uraian Pelanggaran</h3>
+            <form id="vioDetailForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vdCode" class="label-gold">Kode Uraian *</label>
+                  <input id="vdCode" type="text" placeholder="Contoh: A1" required />
+                </div>
+                <div class="form-group">
+                  <label for="vdType" class="label-gold">Jenis Pelanggaran *</label>
+                  <select id="vdType" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="vdPoints" class="label-gold">Poin *</label>
+                  <input id="vdPoints" type="number" min="1" value="5" required />
+                </div>
+                <div class="form-group">
+                  <label for="vdDesc" class="label-gold">Uraian Pelanggaran *</label>
+                  <input id="vdDesc" type="text" placeholder="Contoh: Terlambat masuk sekolah" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="vdFollowup" class="label-gold">Tindak Lanjut Rekomendasi</label>
+                <input id="vdFollowup" type="text" placeholder="Contoh: Teguran lisan & pembinaan" />
+              </div>
+              <button type="submit" class="btn-gold-pill" style="width:auto; padding:10px 24px;">💾 Simpan Uraian</button>
+            </form>
+          </div>
+
+          <!-- Daftar Jenis & Uraian -->
+          <div class="card dash-card-glow">
+            <div class="card-head-row" style="flex-wrap:wrap;">
+              <h3>📄 Daftar Jenis & Uraian Pelanggaran</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-purple-pill btn-sm" onclick="downloadVioTemplateCsv()">📄 Template CSV</button>
+                <button type="button" class="btn-purple-pill btn-sm" onclick="exportVioCsv()">📥 Export CSV</button>
+              </div>
+            </div>
+
+            <h4 style="color:#f5c542; margin:10px 0 8px;">Jenis Pelanggaran</h4>
+            <div class="table-wrap">
+              <table class="table-purple">
+                <thead><tr><th>Kode</th><th>Nama Jenis</th><th>Aksi</th></tr></thead>
+                <tbody id="mvTypesBody"></tbody>
+              </table>
+            </div>
+
+            <h4 style="color:#f5c542; margin:20px 0 8px;">Uraian Pelanggaran</h4>
+            <div class="table-wrap">
+              <table class="table-purple">
+                <thead><tr><th>Kode</th><th>Jenis</th><th>Uraian</th><th>Poin</th><th>Tindak Lanjut</th><th>Aksi</th></tr></thead>
+                <tbody id="mvDetailsBody"></tbody>
               </table>
             </div>
           </div>
