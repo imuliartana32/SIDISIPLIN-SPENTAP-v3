@@ -58,25 +58,51 @@
       </div>
     </div>
   </section>
-  <!-- APLIKASI UTAMA -->
+<!-- APLIKASI UTAMA -->
   <div id="appView" class="app-shell hidden">
-  <header class="topbar">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <button id="btnToggleSidebar" type="button" class="hamburger-3d" onclick="toggleSidebar()" title="Tampilkan / Lipat Menu">
-            ☰
-          </button>
-          <div class="topbar-title">
-            <h1 id="pageTitle">Dashboard</h1>
-            <p id="pageSub">Ringkasan kehadiran & kedisiplinan hari ini</p>
-          </div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="img/logo-app.png" alt="Logo" class="sidebar-logo" onerror="this.style.display='none'" />
+        <div class="brand-text">
+          <h2>SIDISIPLIN</h2>
+          <span>SPENTAP 3 Sukasada</span>
         </div>
-        <div class="topbar-actions">
-          <span id="userBadge" style="font-size:0.82rem; color:var(--text-muted);"></span>
-        </div>
-      </header>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard" title="Dashboard">
+          <span class="ico-3d ico-gold">🏠</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" data-view="attendance" title="Presensi Siswa">
+          <span class="ico-3d ico-green">✅</span>
+          <span class="nav-label">Presensi Siswa</span>
+        </button>
+        <button class="nav-btn" data-view="violations" title="Pelanggaran">
+          <span class="ico-3d ico-red">⚠️</span>
+          <span class="nav-label">Pelanggaran</span>
+        </button>
+        <button class="nav-btn" data-view="master" title="Data Siswa & Master">
+          <span class="ico-3d ico-blue">📚</span>
+          <span class="nav-label">Data Siswa & Master</span>
+        </button>
+        <a class="nav-btn" href="kartu.html" title="Cetak Kartu QR" style="text-decoration:none;">
+          <span class="ico-3d ico-cyan">🪪</span>
+          <span class="nav-label">Cetak Kartu QR</span>
+        </a>
+        <a class="nav-btn" href="portal.html" title="Portal Orang Tua" style="text-decoration:none;">
+          <span class="ico-3d ico-purple">👨‍👩‍👧</span>
+          <span class="nav-label">Portal Orang Tua</span>
+        </a>
+        <button class="nav-btn hidden" id="navAdmin" data-view="admin" title="Admin & Backup">
+          <span class="ico-3d ico-purple">🛡️</span>
+          <span class="nav-label">Admin & Backup</span>
+        </button>
+      </nav>
+    </aside>
 
     <div class="main-area">
-    <header class="topbar">
+      <header class="topbar">
         <div style="display:flex; align-items:center; gap:12px;">
           <button id="btnToggleSidebar" type="button" class="hamburger-3d" onclick="toggleSidebar()" title="Tampilkan / Lipat Menu">
             ☰
@@ -87,10 +113,12 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span id="userBadge" style="font-size:0.82rem; color:var(--text-muted);"></span>
+          <span id="userBadge" class="pill-role">ADMIN</span>
+          <button type="button" class="btn-top-theme" onclick="Theme.toggle()">🌓 Tema</button>
+          <button type="button" class="btn-top-logout" onclick="doLogout()">🚪 Keluar</button>
         </div>
       </header>
-
+      
       <main class="content">
         
       <!-- PANEL: DASHBOARD -->
