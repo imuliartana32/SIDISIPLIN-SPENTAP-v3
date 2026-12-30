@@ -308,20 +308,41 @@
 
         <!-- PANEL: PRESENSI -->
         <section id="panel-attendance" class="view-panel hidden">
-          <div class="card">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="attDate">Tanggal</label>
-                <input id="attDate" type="date" />
+<div class="card dash-card-glow">
+            <h3>✅ Input Presensi Siswa (Hybrid: Manual & Scan QR)</h3>
+            <div class="pill-tabs" style="margin-bottom:14px;">
+              <button type="button" class="pill-tab active" id="tabAttManual" onclick="switchAttMode('manual')">📝 Presensi Manual</button>
+              <button type="button" class="pill-tab" id="tabAttQr" onclick="switchAttMode('qr')">📷 Scan Kode QR</button>
+            </div>
+            <div id="attManualArea">
+              <div class="form-row" style="align-items:flex-end;">
+                <div class="form-group">
+                  <label for="attDate" class="label-gold">Tanggal</label>
+                  <input id="attDate" type="date" />
+                </div>
+                <div class="form-group">
+                  <label for="attClass" class="label-gold">Pilih Kelas</label>
+                  <select id="attClass"></select>
+                </div>
+                <div class="form-group">
+                  <button type="button" class="btn-purple-pill" style="width:100%;" onclick="loadAttendanceSheet()">🔄 Tampilkan Siswa</button>
+                </div>
               </div>
-              <div class="form-group">
-                <label for="attClass">Kelas</label>
-                <select id="attClass"></select>
+              <div class="table-wrap" style="margin-top:14px;">
+                <table class="table-purple">
+                  <thead><tr><th>Nama Siswa</th><th>Status Kehadiran</th><th>Keterangan</th></tr></thead>
+                  <tbody id="attTableBody"></tbody>
+                </table>
               </div>
-              <div class="form-group" style="display:flex; align-items:flex-end;">
-                <button class="btn btn-primary btn-full" onclick="loadAttendanceSheet()">Tampilkan Siswa</button>
+              <div style="margin-top:14px;">
+                <button type="button" class="btn-gold-pill" style="width:auto; padding:11px 28px;" onclick="saveAttendanceSheet()">💾 Simpan Presensi</button>
               </div>
             </div>
+            <div id="attQrArea" class="hidden" style="text-align:center; padding:24px; color:var(--text-muted);">
+              Mode kamera Scan Kode QR siap digunakan. Pastikan izin kamera browser aktif.
+            </div>
+          </div>
+        </div>
           </div>
           <div class="card">
             <div class="table-wrap">
@@ -354,7 +375,13 @@
             </form>
           </div>
           <div class="card">
-            <h3>Riwayat Pelanggaran Terbaru</h3>
+          <div class="card-head-row" style="flex-wrap:wrap; margin-bottom:12px;">
+              <h3 style="margin:0;">📜 Riwayat Pelanggaran Terbaru</h3>
+              <div class="btn-csv-group no-print">
+                <button type="button" class="btn-purple-pill btn-sm" onclick="exportViolationsExcel()">📊 Export Excel</button>
+                <button type="button" class="btn-gold-pill btn-sm" style="margin-top:0; width:auto; padding:8px 16px;" onclick="window.print()">🖨️ Cetak / PDF</button>
+              </div>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Tanggal</th><th>Siswa</th><th>Uraian</th><th>Poin</th><th>Aksi</th></tr></thead>
@@ -380,7 +407,15 @@
             </form>
           </div>
           <div class="card">
-            <h3>Daftar Siswa</h3>
+          <div class="card-head-row" style="flex-wrap:wrap; margin-bottom:12px;">
+              <h3 style="margin:0;">📄 Daftar Siswa Terdaftar</h3>
+              <div class="btn-csv-group no-print">
+                <button type="button" class="btn-purple-pill btn-sm" onclick="downloadStudentTemplateCsv()">📄 Template CSV</button>
+                <button type="button" class="btn-purple-pill btn-sm" onclick="document.getElementById('importStudentCsvInput').click()">📥 Import CSV</button>
+                <input type="file" id="importStudentCsvInput" accept=".csv" class="hidden" onchange="importStudentCsv(event)" />
+                <button type="button" class="btn-gold-pill btn-sm" style="margin-top:0; width:auto; padding:8px 16px;" onclick="exportStudentCsv()">📤 Export CSV</button>
+              </div>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>NIS</th><th>NISN</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr></thead>
@@ -392,6 +427,37 @@
 
         <!-- PANEL: ADMIN -->
         <section id="panel-admin" class="view-panel hidden">
+          <div class="card dash-card-glow">
+            <h3>👥 Tambah Akun Pengguna Baru</h3>
+            <form id="createUserForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="newUsername" class="label-gold">Username</label>
+                  <input id="newUsername" type="text" placeholder="Contoh: guru01" required />
+                </div>
+                <div class="form-group">
+                  <label for="newFullName" class="label-gold">Nama Lengkap</label>
+                  <input id="newFullName" type="text" placeholder="Nama & gelar" required />
+                </div>
+                <div class="form-group">
+                  <label for="newPassword" class="label-gold">Password (min. 6 karakter)</label>
+                  <input id="newPassword" type="password" minlength="6" placeholder="••••••••" required />
+                </div>
+                <div class="form-group">
+                  <label for="newRole" class="label-gold">Peran (Role)</label>
+                  <select id="newRole">
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="KEPALA_SEKOLAH">KEPALA_SEKOLAH</option>
+                    <option value="GURU_BK">GURU_BK</option>
+                    <option value="KESISWAAN">KESISWAAN</option>
+                    <option value="WALI_KELAS">WALI_KELAS</option>
+                    <option value="GURU">GURU</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-purple-pill">➕ Buat Akun Pengguna</button>
+            </form>
+          </div>
           <div class="card">
             <h3>Backup Database</h3>
             <p style="font-size:0.86rem; color:var(--text-muted); margin-top:-6px;">Salin seluruh Google Sheet ke folder backup di Google Drive.</p>
@@ -407,6 +473,7 @@
             </div>
           </div>
         </section>
+        
         <!-- ==================== 1. PANEL: REKAP PRESENSI SISWA ==================== -->
         <section id="panel-recap" class="view-panel hidden">
           <div class="card dash-card-glow">
@@ -419,21 +486,61 @@
               <button type="button" class="pill-tab" data-tab="semester" onclick="switchRecapTab('semester')">5. Rekap Semester</button>
             </div>
 
-            <div class="form-row" style="align-items:flex-end; margin-top:16px;">
+            <div class="form-row" style="align-items:flex-end; margin-top:16px; flex-wrap:wrap;">
               <div class="form-group">
-                <label for="recapClass">Kelas</label>
+                <label for="recapClass" class="label-gold">Kelas</label>
                 <select id="recapClass" onchange="populateRecapStudents()"></select>
               </div>
               <div class="form-group" id="recapStudentWrap">
-                <label for="recapStudent">Nama Siswa</label>
+                <label for="recapStudent" class="label-gold">Nama Siswa</label>
                 <select id="recapStudent"></select>
               </div>
-              <div class="form-group hidden" id="recapDateWrap">
-                <label for="recapDate">Tanggal / Periode</label>
-                <input id="recapDate" type="date" />
+              <div class="form-group hidden" id="recapDayWrap">
+                <label for="recapDay" class="label-gold">Tanggal</label>
+                <select id="recapDay"></select>
+              </div>
+              <div class="form-group hidden" id="recapWeekWrap">
+                <label for="recapWeek" class="label-gold">Minggu Pada Bulan</label>
+                <select id="recapWeek">
+                  <option value="1">Minggu ke-1 (Tgl 1–7)</option>
+                  <option value="2">Minggu ke-2 (Tgl 8–14)</option>
+                  <option value="3">Minggu ke-3 (Tgl 15–21)</option>
+                  <option value="4">Minggu ke-4 (Tgl 22–28)</option>
+                  <option value="5">Minggu ke-5 (Tgl 29–31)</option>
+                </select>
+              </div>
+              <div class="form-group hidden" id="recapMonthWrap">
+                <label for="recapMonth" class="label-gold">Bulan</label>
+                <select id="recapMonth">
+                  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
+                  <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
+                  <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
+                  <option value="10">Oktober</option><option value="11">November</option><option value="12" selected>Desember</option>
+                </select>
+              </div>
+              <div class="form-group hidden" id="recapYearWrap">
+                <label for="recapYear" class="label-gold">Tahun</label>
+                <select id="recapYear">
+                  <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+                </select>
+              </div>
+              <div class="form-group hidden" id="recapSemesterWrap">
+                <label for="recapSemester" class="label-gold">Semester</label>
+                <select id="recapSemester">
+                  <option value="ganjil">Semester Ganjil (Jul–Des)</option>
+                  <option value="genap">Semester Genap (Jan–Jun)</option>
+                </select>
+              </div>
+              <div class="form-group hidden" id="recapAcademicYearWrap">
+                <label for="recapAcademicYear" class="label-gold">Tahun Pelajaran</label>
+                <select id="recapAcademicYear">
+                  <option value="2025/2026">2025/2026</option>
+                  <option value="2026/2027" selected>2026/2027</option>
+                  <option value="2027/2028">2027/2028</option>
+                </select>
               </div>
               <div class="form-group" style="display:flex; gap:10px;">
-                <button type="button" class="btn-gold-pill" style="margin-top:0;" onclick="loadRecapData()">🔍 Tampilkan</button>
+                <button type="button" class="btn-gold-pill" style="margin-top:0; width:auto; padding:11px 24px;" onclick="loadRecapData()">🔍 Tampilkan</button>
                 <button type="button" class="btn-purple-pill no-print" onclick="window.print()">🖨️ Cetak</button>
               </div>
             </div>
@@ -605,6 +712,8 @@
               <h3>📄 Daftar Jenis & Uraian Pelanggaran</h3>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn-purple-pill btn-sm" onclick="downloadVioTemplateCsv()">📄 Template CSV</button>
+                <button type="button" class="btn-purple-pill btn-sm" onclick="document.getElementById('importVioCsvInput').click()">📥 Import CSV</button>
+                <input type="file" id="importVioCsvInput" accept=".csv" class="hidden" onchange="importVioCsv(event)" />
                 <button type="button" class="btn-purple-pill btn-sm" onclick="exportVioCsv()">📥 Export CSV</button>
               </div>
             </div>
