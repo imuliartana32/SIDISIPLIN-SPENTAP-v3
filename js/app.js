@@ -20,6 +20,11 @@ const VIEW_TITLES = {
   attendance: { title: 'Presensi Harian', sub: 'Input presensi massal per kelas' },
   violations: { title: 'Pelanggaran', sub: 'Catat & pantau riwayat pelanggaran siswa' },
   master:     { title: 'Data Master', sub: 'Daftar siswa, kelas, & kode pelanggaran' },
+  recap:      { title: 'Rekap Presensi Siswa', sub: 'Rekap persiswa, harian, mingguan, bulanan & semester' },
+  profile:    { title: 'Profil & PDF', sub: 'Profil & riwayat kedisiplinan siswa siap cetak A4' },
+  bk:         { title: 'Guru BK', sub: 'Catatan rahasia konseling & pembinaan' },
+  kesiswaan:  { title: 'Kesiswaan', sub: 'Penanganan & tindak lanjut kesiswaan' },
+  masterVio:  { title: 'Master Pelanggaran', sub: 'Kelola jenis, kode, poin & uraian pelanggaran' },
   admin:      { title: 'Admin & Log', sub: 'Backup database & riwayat aktivitas' }
 };
 
@@ -71,6 +76,11 @@ function switchView(viewName) {
   if (viewName === 'violations') ensureMaster().then(() => { populateViolationSelectors(); loadRecentViolations(); });
   if (viewName === 'master') ensureMaster(true).then(renderMasterTables);
   if (viewName === 'admin') loadAdminPanel();
+  if (viewName === 'recap')     ensureMaster().then(initRecapView);
+  if (viewName === 'profile')   ensureMaster().then(initProfileView);
+  if (viewName === 'bk')        ensureMaster().then(initBkView);
+  if (viewName === 'kesiswaan') ensureMaster().then(initKesiswaanView);
+  if (viewName === 'masterVio') ensureMaster(true).then(renderMasterViolationTables);
 }
 
 async function ensureMaster(force = false) {
@@ -663,4 +673,203 @@ if (localStorage.getItem('sidisiplin_sidebar_collapsed') === '1') {
     sb.classList.add('collapsed');
     document.body.classList.add('sidebar-is-collapsed');
   }
+}
+/* ==================== 1. REKAP PRESENSI ==================== */
+let activeRecapTab = 'persiswa';
+
+function initRecapView() {
+  document.getElementById('recapDate').value = todayIso();
+  document.getElementById('recapClass').innerHTML =
+    State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
+  populateRecapStudents();
+}
+
+function populateRecapStudents() {
+  const cid = document.getElementById('recapClass').value;
+  const list = State.master.students.filter(s => String(s.class_id) === String(cid));
+  document.getElementById('recapStudent').innerHTML = list.length
+    ? list.map(s => `<option value="${s.student_id}">${s.full_name}</option>`).join('')
+    : '<option value="">-- Tidak ada siswa --</option>';
+}
+
+function switchRecapTab(tab) {
+  activeRecapTab = tab;
+  document.querySelectorAll('#recapTabs .pill-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.getElementById('recapStudentWrap').classList.toggle('hidden', tab !== 'persiswa');
+  document.getElementById('recapDateWrap').classList.toggle('hidden', tab === 'persiswa');
+}
+
+async function loadRecapData() {
+  const class_id = document.getElementById('recapClass').value;
+  const student_id = document.getElementById('recapStudent').value;
+  const date = document.getElementById('recapDate').value || todayIso();
+  const area = document.getElementById('recapResultArea');
+  area.innerHTML = 'Memuat data rekap...';
+
+  try {
+    const res = await apiCall('getAttendanceRecap', { tab: activeRecapTab, class_id, student_id, date });
+    if (!res || !res.success) {
+      area.innerHTML = `<p style="color:var(--text-muted);">${res?.message || 'Belum ada data rekap untuk filter ini.'}</p>`;
+      return;
+    }
+    const rows = res.rows || [];
+    if (!rows.length) {
+      area.innerHTML = '<p style="color:var(--text-muted);">Tidak ada catatan presensi pada periode ini.</p>';
+      return;
+    }
+    area.innerHTML = `
+      <div class="table-wrap"><table class="table-purple">
+        <thead><tr><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Terlambat</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.HADIR || 0}</td><td>${r.SAKIT || 0}</td><td>${r.IZIN || 0}</td>
+            <td style="color:var(--color-danger)">${r.ALPA || 0}</td>
+            <td style="color:#f59e0b">${r.TERLAMBAT || 0}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>`;
+  } catch (e) {
+    area.innerHTML = '<p style="color:var(--text-muted);">Gagal memuat rekap dari server.</p>';
+  }
+}
+
+/* ==================== 2. PROFIL & PDF ==================== */
+function initProfileView() {
+  document.getElementById('profClass').innerHTML = '<option value="">-- Filter Kelas (Semua Kelas) --</option>' +
+    State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
+  populateProfileStudents();
+}
+
+function populateProfileStudents() {
+  const cid = document.getElementById('profClass').value;
+  const list = State.master.students.filter(s => !cid || String(s.class_id) === String(cid));
+  document.getElementById('profStudent').innerHTML = list.map(s => {
+    const cls = State.master.classes.find(c => String(c.class_id) === String(s.class_id))?.class_name || s.class_id;
+    return `<option value="${s.student_id}">${s.full_name} (${cls})</option>`;
+  }).join('');
+}
+
+async function loadStudentProfile() {
+  const sid = document.getElementById('profStudent').value;
+  if (!sid) return showToast('Pilih siswa terlebih dahulu.', 'warning');
+  const s = State.master.students.find(x => String(x.student_id) === String(sid));
+  if (!s) return;
+  const cls = State.master.classes.find(c => String(c.class_id) === String(s.class_id))?.class_name || '-';
+
+  document.getElementById('profResultCard').classList.remove('hidden');
+  document.getElementById('profResultArea').innerHTML = `
+    <h2 style="color:#f5c542; margin:0 0 6px;">${s.full_name}</h2>
+    <p style="color:var(--text-muted); margin:0 0 14px;">Kelas: <strong>${cls}</strong> &bull; NIS: <strong>${s.nis || '-'}</strong> &bull; NISN: <strong>${s.nisn || '-'}</strong></p>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Gunakan tombol <strong>Cetak PDF A4</strong> di atas untuk menyimpan laporan ke PDF.</p>`;
+}
+
+/* ==================== 3. GURU BK ==================== */
+function initBkView() {
+  document.getElementById('bkDate').value = todayIso();
+  document.getElementById('bkClass').innerHTML = '<option value="">-- Filter Kelas (Semua Kelas) --</option>' +
+    State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
+  populateBkStudents();
+}
+
+function populateBkStudents() {
+  const cid = document.getElementById('bkClass').value;
+  const list = State.master.students.filter(s => !cid || String(s.class_id) === String(cid));
+  document.getElementById('bkStudent').innerHTML = list.map(s => `<option value="${s.student_id}">${s.full_name}</option>`).join('');
+}
+
+document.getElementById('bkForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiCall('saveBkCase', {
+      payload: {
+        student_id: document.getElementById('bkStudent').value,
+        date: document.getElementById('bkDate').value,
+        status: document.getElementById('bkStatus').value,
+        notes: document.getElementById('bkNotes').value.trim(),
+        followup_plan: document.getElementById('bkPlan').value.trim()
+      }
+    });
+    if (res && res.success) { showToast(res.message || 'Catatan BK disimpan.', 'success'); e.target.reset(); }
+    else showToast(res?.message || 'Gagal menyimpan catatan BK.', 'error');
+  } catch (err) { showToast('Gagal terhubung ke server.', 'error'); }
+});
+
+/* ==================== 4. KESISWAAN ==================== */
+function initKesiswaanView() {
+  document.getElementById('kesDate').value = todayIso();
+  document.getElementById('kesClass').innerHTML = '<option value="">-- Filter Kelas (Semua Kelas) --</option>' +
+    State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
+  populateKesStudents();
+}
+
+function populateKesStudents() {
+  const cid = document.getElementById('kesClass').value;
+  const list = State.master.students.filter(s => !cid || String(s.class_id) === String(cid));
+  document.getElementById('kesStudent').innerHTML = list.map(s => `<option value="${s.student_id}">${s.full_name}</option>`).join('');
+}
+
+document.getElementById('kesiswaanForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiCall('saveKesiswaanCase', {
+      payload: {
+        student_id: document.getElementById('kesStudent').value,
+        date: document.getElementById('kesDate').value,
+        issue_type: document.getElementById('kesType').value,
+        notes: document.getElementById('kesNotes').value.trim(),
+        action_taken: document.getElementById('kesAction').value.trim()
+      }
+    });
+    if (res && res.success) { showToast(res.message || 'Penanganan disimpan.', 'success'); e.target.reset(); }
+    else showToast(res?.message || 'Gagal menyimpan penanganan.', 'error');
+  } catch (err) { showToast('Gagal terhubung ke server.', 'error'); }
+});
+
+/* ==================== 5. MASTER PELANGGARAN ==================== */
+function renderMasterViolationTables() {
+  const types = State.master.violationTypes || [];
+  const details = State.master.violationDetails || [];
+
+  document.getElementById('vdType').innerHTML = types.map(t =>
+    `<option value="${t.type_code}">${t.type_code} - ${t.type_name}</option>`).join('');
+
+  document.getElementById('mvTypesBody').innerHTML = types.length
+    ? types.map(t => `<tr>
+        <td><span class="code-circle">${t.type_code}</span></td>
+        <td><strong>${t.type_name}</strong></td>
+        <td><button class="btn-icon-edit" onclick="document.getElementById('vtCode').value='${t.type_code}';document.getElementById('vtName').value='${t.type_name}';">✏️</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="3" class="empty-td">Belum ada jenis pelanggaran.</td></tr>';
+
+  document.getElementById('mvDetailsBody').innerHTML = details.length
+    ? details.map(d => `<tr>
+        <td><span class="code-circle">${d.detail_code}</span></td>
+        <td>${d.type_code || '-'}</td>
+        <td>${d.description}</td>
+        <td><strong>${d.default_points}</strong></td>
+        <td>${d.recommended_followup || '-'}</td>
+        <td><button class="btn-icon-edit" onclick="document.getElementById('vdCode').value='${d.detail_code}';document.getElementById('vdPoints').value='${d.default_points}';document.getElementById('vdDesc').value='${String(d.description).replace(/'/g,"\\'")}';">✏️</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="empty-td">Belum ada uraian pelanggaran.</td></tr>';
+}
+
+function downloadVioTemplateCsv() {
+  const csv = 'detail_code,type_code,description,default_points,recommended_followup\nA1,RG,Terlambat masuk sekolah,5,Teguran lisan\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'template_pelanggaran.csv';
+  a.click();
+}
+
+function exportVioCsv() {
+  const rows = (State.master.violationDetails || []).map(d =>
+    `"${d.detail_code}","${d.type_code}","${String(d.description).replace(/"/g,'""')}",${d.default_points},"${d.recommended_followup || ''}"`);
+  const csv = 'detail_code,type_code,description,default_points,recommended_followup\n' + rows.join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'master_pelanggaran.csv';
+  a.click();
 }
