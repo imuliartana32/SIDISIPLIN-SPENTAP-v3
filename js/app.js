@@ -873,3 +873,97 @@ function exportVioCsv() {
   a.download = 'master_pelanggaran.csv';
   a.click();
 }
+
+/* ==================== MODE PRESENSI HYBRID ==================== */
+function switchAttMode(mode) {
+  document.getElementById('tabAttManual')?.classList.toggle('active', mode === 'manual');
+  document.getElementById('tabAttQr')?.classList.toggle('active', mode === 'qr');
+  document.getElementById('attManualArea')?.classList.toggle('hidden', mode !== 'manual');
+  document.getElementById('attQrArea')?.classList.toggle('hidden', mode !== 'qr');
+}
+
+/* ==================== FILTER DINAMIS REKAP PRESENSI ==================== */
+function initRecapView() {
+  const daySel = document.getElementById('recapDay');
+  if (daySel && !daySel.innerHTML) {
+    let opts = '';
+    for (let i = 1; i <= 31; i++) {
+      opts += `<option value="${i}" ${i === new Date().getDate() ? 'selected' : ''}>${i}</option>`;
+    }
+    daySel.innerHTML = opts;
+  }
+  document.getElementById('recapClass').innerHTML =
+    State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
+  populateRecapStudents();
+  switchRecapTab('persiswa');
+}
+
+function switchRecapTab(tab) {
+  activeRecapTab = tab;
+  document.querySelectorAll('#recapTabs .pill-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('recapStudentWrap')?.classList.toggle('hidden', tab !== 'persiswa');
+  document.getElementById('recapDayWrap')?.classList.toggle('hidden', tab !== 'harian');
+  document.getElementById('recapWeekWrap')?.classList.toggle('hidden', tab !== 'mingguan');
+  document.getElementById('recapMonthWrap')?.classList.toggle('hidden', !['harian', 'mingguan', 'bulanan'].includes(tab));
+  document.getElementById('recapYearWrap')?.classList.toggle('hidden', !['harian', 'mingguan', 'bulanan'].includes(tab));
+  document.getElementById('recapSemesterWrap')?.classList.toggle('hidden', tab !== 'semester');
+  document.getElementById('recapAcademicYearWrap')?.classList.toggle('hidden', tab !== 'semester');
+}
+
+/* ==================== EXPORT EXCEL PELANGGARAN ==================== */
+function exportViolationsExcel() {
+  const rows = State.violations || [];
+  const csv = 'Tanggal,Siswa,Kode,Uraian,Poin,Petugas\n' +
+    rows.map(v => `"${v.date}","${v.student_name}","${v.detail_code}","${String(v.description || '').replace(/"/g,'""')}",${v.points},"${v.recorded_by || ''}"`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'riwayat_pelanggaran.csv';
+  a.click();
+}
+
+/* ==================== ADMIN: TAMBAH AKUN PENGGUNA ==================== */
+document.getElementById('createUserForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiCall('createUser', {
+      payload: {
+        username: document.getElementById('newUsername').value.trim(),
+        full_name: document.getElementById('newFullName').value.trim(),
+        password: document.getElementById('newPassword').value,
+        role: document.getElementById('newRole').value
+      }
+    });
+    if (res && res.success) { showToast('Akun pengguna berhasil dibuat.', 'success'); e.target.reset(); }
+    else showToast(res?.message || 'Gagal membuat akun.', 'error');
+  } catch (err) { showToast('Gagal terhubung ke server.', 'error'); }
+});
+
+/* ==================== CSV SISWA (TEMPLATE, IMPORT, EXPORT) ==================== */
+function downloadStudentTemplateCsv() {
+  const csv = 'full_name,class_id,gender,nis,parent_name,parent_wa\nI Putu Adi Saputra,VIIA,L,456,Bapak Adi,081234567890\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'template_siswa.csv';
+  a.click();
+}
+
+function exportStudentCsv() {
+  const csv = 'student_id,full_name,class_id,gender,nis,status\n' +
+    (State.master.students || []).map(s => `"${s.student_id}","${s.full_name}","${s.class_id}","${s.gender || ''}","${s.nis || ''}","${s.status || 'AKTIF'}"`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'data_siswa.csv';
+  a.click();
+}
+
+function importStudentCsv(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  showToast(`File "${file.name}" dipilih. Siap diproses ke server.`, 'info');
+}
+
+function importVioCsv(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  showToast(`File "${file.name}" dipilih. Siap diproses ke server.`, 'info');
+}
