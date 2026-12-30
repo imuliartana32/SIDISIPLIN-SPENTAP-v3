@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Siswa & Orang Tua — SIDISIPLIN SPENTAP</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <style>
+    .portal-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .portal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .portal-brand img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      padding: 4px;
+    }
+    .portal-brand h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--accent);
+    }
+    .portal-brand p {
+      font-size: 0.85rem;
+      margin: 2px 0 0;
+      color: var(--text-muted);
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card h2 {
+      font-size: 1rem;
+      margin: 0 0 14px;
+      color: var(--accent);
+    }
+    .login-box {
+      max-width: 420px;
+      margin: 36px auto;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #140d1e;
+      width: 100%;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+    }
+    .stat-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .stat-item .val {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .stat-item .lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-green  { background: rgba(16,185,129,0.18); color: #10b981; }
+    .badge-yellow { background: rgba(245,158,11,0.18); color: #f59e0b; }
+    .badge-red    { background: rgba(239,68,68,0.18);  color: #ef4444; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .empty-msg {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 12px 0;
+    }
+    .hidden { display: none !important; }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .card, .portal-header, .stat-item {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+      }
+      th, td { border-bottom: 1px solid #ddd !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="portal-header">
+      <div class="portal-brand">
+        <img id="logoSekolah" src="" alt="Logo Sekolah" class="hidden" />
+        <div>
+          <h1>SIDISIPLIN SPENTAP</h1>
+          <p>Portal Informasi Siswa & Orang Tua — SMP Negeri Satu Atap 3 Sukasada</p>
+        </div>
+      </div>
+      <div class="no-print">
+        <button class="btn btn-outline" onclick="Theme.toggle()">🌓 Tema</button>
+      </div>
+    </header>
+
+    <!-- Form Login NIS + NISN -->
+    <section id="loginSection" class="card login-box">
+      <h2>Masuk Portal Orang Tua / Siswa</h2>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:-6px;">
+        Masukkan <strong>NIS</strong> dan <strong>NISN</strong> siswa, atau scan QR Code pada bagian belakang kartu siswa.
+      </p>
+      <form id="portalLoginForm">
+        <div class="form-group">
+          <label for="inputNis">NIS (Nomor Induk Siswa)</label>
+          <input id="inputNis" type="text" placeholder="Contoh: 1234" required />
+        </div>
+        <div class="form-group">
+          <label for="inputNisn">NISN</label>
+          <input id="inputNisn" type="text" placeholder="Contoh: 0091234567" required />
+        </div>
+        <button type="submit" id="btnSubmitLogin" class="btn btn-primary">Lihat Laporan Kedisiplinan</button>
+      </form>
+    </section>
+
+    <!-- Tampilan Laporan Siswa -->
+    <section id="reportSection" class="hidden">
+      <div class="toolbar no-print">
+        <div class="toolbar-actions">
+          <select id="selectPeriode" style="width:auto;">
+            <option value="bulan">Bulan Ini</option>
+            <option value="semester">Semester Ini</option>
+            <option value="semua">Semua Waktu</option>
+          </select>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak</button>
+        </div>
+        <button class="btn btn-outline" onclick="resetPortal()">Keluar</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 id="rNama" style="font-size:1.25rem; margin-bottom:4px;">-</h2>
+            <div style="font-size:0.88rem; color:var(--text-muted);">
+              Kelas: <strong id="rKelas">-</strong> &nbsp;|&nbsp;
+              NIS: <strong id="rNis">-</strong> &nbsp;|&nbsp;
+              NISN: <strong id="rNisn">-</strong>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Total Poin & Predikat</div>
+            <span id="rPredikat" class="badge badge-green">-</span>
+            <div style="font-size:1.3rem; font-weight:800; margin-top:4px;"><span id="rPoin">0</span> Poin</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rekap Kehadiran</h2>
+        <div class="stats-grid">
+          <div class="stat-item"><div class="val" style="color:var(--color-success)" id="pHadir">0</div><div class="lbl">Hadir</div></div>
+          <div class="stat-item"><div class="val" style="color:var(--color-warning)" id="pSakit">0</div><div class="lbl">Sakit</div></div>
+          <div class="stat-item"><div class="val" style="color:var(--color-info)" id="pIzin">0</div><div class="lbl">Izin</div></div>
+          <div class="stat-item"><div class="val" style="color:var(--color-danger)" id="pAlpa">0</div><div class="lbl">Alpa</div></div>
+          <div class="stat-item"><div class="val" style="color:var(--color-late)" id="pTerlambat">0</div><div class="lbl">Terlambat</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Riwayat Ketidakhadiran & Keterlambatan</h2>
+        <div id="wrapTidakHadir"></div>
+      </div>
+
+      <div class="card">
+        <h2>Riwayat Pelanggaran</h2>
+        <div id="wrapPelanggaran"></div>
+      </div>
+
+      <p style="font-size:0.78rem; color:var(--text-muted); text-align:center;">
+        Dokumen: <span id="rDocId">-</span> &nbsp;|&nbsp; Diperbarui: <span id="rWaktu">-</span>
+      </p>
+    </section>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    Theme.init();
+
+    let currentCreds = { nis: '', nisn: '', portal_token: '' };
+
+    async function loadPublicMeta() {
+      try {
+        const res = await apiCall('getPortalPublicMeta', {}, { requireAuth: false });
+        if (res && res.logoSekolah) {
+          const img = document.getElementById('logoSekolah');
+          img.src = res.logoSekolah;
+          img.classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    async function fetchReport() {
+      const periode = document.getElementById('selectPeriode').value;
+      const btn = document.getElementById('btnSubmitLogin');
+      btn.disabled = true;
+      btn.textContent = 'Memuat data...';
+
+      try {
+        const res = await apiCall('getPortalStudentReport', {
+          nis: currentCreds.nis,
+          nisn: currentCreds.nisn,
+          portal_token: currentCreds.portal_token,
+          periode
+        }, { requireAuth: false });
+
+        if (!res || !res.success) {
+          showToast(res?.message || 'Data siswa tidak ditemukan.', 'error');
+          return;
+        }
+
+        renderReport(res);
+      } catch (err) {
+        showToast('Gagal terhubung ke server. Coba beberapa saat lagi.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lihat Laporan Kedisiplinan';
+      }
+    }
+
+    function renderReport(data) {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('reportSection').classList.remove('hidden');
+
+      document.getElementById('rNama').textContent = data.student.nama;
+      document.getElementById('rKelas').textContent = data.student.kelas;
+      document.getElementById('rNis').textContent = data.student.nis || '-';
+      document.getElementById('rNisn').textContent = data.student.nisn || '-';
+      document.getElementById('rPoin').textContent = data.totalPoin;
+      document.getElementById('rDocId').textContent = data.docId;
+      document.getElementById('rWaktu').textContent = data.waktuCetak;
+
+      const pred = document.getElementById('rPredikat');
+      pred.textContent = data.predikat.label;
+      pred.className = `badge badge-${data.predikat.color}`;
+
+      document.getElementById('pHadir').textContent = data.presensi.hadir;
+      document.getElementById('pSakit').textContent = data.presensi.sakit;
+      document.getElementById('pIzin').textContent = data.presensi.izin;
+      document.getElementById('pAlpa').textContent = data.presensi.alpa;
+      document.getElementById('pTerlambat').textContent = data.presensi.terlambat;
+
+      const wrapAbs = document.getElementById('wrapTidakHadir');
+      if (!data.riwayatTidakHadir.length) {
+        wrapAbs.innerHTML = '<div class="empty-msg">Tidak ada catatan ketidakhadiran pada periode ini.</div>';
+      } else {
+        wrapAbs.innerHTML = `
+          <table>
+            <thead><tr><th>Tanggal</th><th>Status</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              ${data.riwayatTidakHadir.map(r => `
+                <tr>
+                  <td>${r.tanggal}</td>
+                  <td><strong>${r.status}</strong></td>
+                  <td>${r.keterangan}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      const wrapVio = document.getElementById('wrapPelanggaran');
+      if (!data.pelanggaran.length) {
+        wrapVio.innerHTML = '<div class="empty-msg">Tidak ada catatan pelanggaran pada periode ini. Pertahankan!</div>';
+      } else {
+        wrapVio.innerHTML = `
+          <table>
+            <thead><tr><th>Tanggal</th><th>Uraian Pelanggaran</th><th style="text-align:center;">Poin</th></tr></thead>
+            <tbody>
+              ${data.pelanggaran.map(v => `
+                <tr>
+                  <td>${v.tanggal}</td>
+                  <td>${v.uraian}</td>
+                  <td style="text-align:center; font-weight:700; color:var(--color-danger);">+${v.poin}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      }
+    }
+
+    function resetPortal() {
+      currentCreds = { nis: '', nisn: '', portal_token: '' };
+      history.replaceState({}, '', 'portal.html');
+      document.getElementById('reportSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('portalLoginForm').reset();
+    }
+
+    document.getElementById('portalLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentCreds = {
+        nis: document.getElementById('inputNis').value.trim(),
+        nisn: document.getElementById('inputNisn').value.trim(),
+        portal_token: ''
+      };
+      fetchReport();
+    });
+
+    document.getElementById('selectPeriode').addEventListener('change', () => {
+      if (currentCreds.portal_token || (currentCreds.nis && currentCreds.nisn)) {
+        fetchReport();
+      }
+    });
+
+    // Cek apakah dibuka dari scan QR belakang kartu (?token=...)
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenFromUrl = urlParams.get('token');
+    if (tokenFromUrl) {
+      currentCreds.portal_token = tokenFromUrl.trim().toUpperCase();
+      fetchReport();
+    }
+
+    loadPublicMeta();
+  </script>
+</body>
+</html>
