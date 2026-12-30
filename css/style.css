@@ -1151,3 +1151,14 @@ main.content > .view-panel {
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
+
+.main-area,
+.main-wrap,
+.app-main,
+.content-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
