@@ -321,3 +321,211 @@ th {
   .content { padding: 14px; }
   .topbar { padding: 12px 14px; }
 }
+
+/* ==================== LOGIN SPLIT-CARD MODERN ==================== */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at top left, #281b4d 0%, #140f2d 55%, #0c091a 100%);
+}
+
+[data-theme="light"] .login-page {
+  background: linear-gradient(135deg, #ede9fe 0%, #f8fafc 100%);
+}
+
+.login-split-card {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: rgba(24, 18, 52, 0.92);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] .login-split-card {
+  background: #ffffff;
+  border-color: rgba(124, 58, 237, 0.18);
+  box-shadow: 0 20px 50px rgba(30, 27, 75, 0.12);
+}
+
+/* Kolom Kiri */
+.login-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.mascot-wrap img {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 28px rgba(56, 189, 248, 0.22));
+  margin-bottom: 24px;
+}
+
+.login-left-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+[data-theme="light"] .login-left-title {
+  color: #1e1b4b;
+}
+
+.login-left-sub {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  color: #b4b0d0;
+}
+
+/* Kolom Kanan */
+.login-right {
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-logo-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 6px 14px rgba(245, 197, 66, 0.28));
+}
+
+.login-brand h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: 0.5px;
+  color: #f5c542;
+}
+
+.login-brand p {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.login-alert {
+  min-height: 18px;
+  margin: 14px 0 10px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.label-gold {
+  color: #f5c542 !important;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.input-light {
+  background: #edf2ff !important;
+  color: #111827 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  padding: 11px 14px !important;
+}
+
+.input-light:focus {
+  outline: none;
+  border-color: #f5c542 !important;
+  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.28);
+}
+
+/* Tombol Emas Utama */
+.btn-gold-pill {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe066 0%, #f5b728 100%);
+  color: #1a1226;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(245, 183, 40, 0.35);
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.btn-gold-pill:hover { filter: brightness(1.05); }
+.btn-gold-pill:active { transform: scale(0.98); }
+
+/* Tombol Portal Orang Tua */
+.btn-portal-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 197, 66, 0.45);
+  color: #f5c542;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: rgba(245, 197, 66, 0.06);
+  transition: background 0.15s;
+}
+
+.btn-portal-outline:hover {
+  background: rgba(245, 197, 66, 0.14);
+}
+
+/* Tombol Ganti Tema Ungu */
+.login-theme-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.btn-theme-pill {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4);
+}
+
+/* Responsif di Layar HP */
+@media (max-width: 820px) {
+  .login-split-card {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+  .login-left {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 28px 20px 20px;
+  }
+  .mascot-wrap img {
+    max-width: 220px;
+    margin-bottom: 12px;
+  }
+  .login-right {
+    padding: 26px 22px;
+  }
+}
