@@ -529,3 +529,264 @@ th {
     padding: 26px 22px;
   }
 }
+
+/* ==================== DASHBOARD v3 HERO, GRAFIK & ANIMASI ==================== */
+.text-gold { color: #f5c542 !important; }
+
+.dash-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 24px 26px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #2b184a 0%, #1c1133 55%, #160d26 100%);
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dash-hero h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #f5c542;
+}
+
+.dash-hero-sub,
+.dash-hero-period {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: #d6cbe8;
+}
+
+.dash-clock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f8f5ff;
+}
+
+.clock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f5c542;
+  animation: pulseDot 1.8s infinite;
+}
+
+.badge-operasional {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8f5ff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Efek Hover & Border Glow Kartu */
+.dash-card-glow {
+  border: 1px solid rgba(245, 197, 66, 0.28) !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.dash-card-glow:hover,
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 197, 66, 0.65) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.card-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-head-row h3 {
+  margin: 0 !important;
+}
+
+.pill-gold,
+.pill-purple {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.pill-gold { background: #f5c542; color: #160d26; }
+.pill-purple { background: #7c3aed; color: #fff; }
+
+.chart-box-pie {
+  position: relative;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-box-bar {
+  position: relative;
+  height: 220px;
+}
+
+.mini-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.lg-hadir { color: #10b981; }
+.lg-sakit { color: #3b82f6; }
+.lg-izin  { color: #f59e0b; }
+.lg-alpa  { color: #ef4444; }
+.lg-telat { color: #a855f7; }
+
+.missing-hint {
+  font-size: 0.8rem;
+  color: #f5c542;
+}
+
+/* Tabel Header Ungu */
+.table-purple thead th {
+  background: linear-gradient(90deg, #3b1d70 0%, #2a1452 100%);
+  color: #f8f5ff;
+  border-bottom: none;
+}
+
+.table-purple thead th:first-child { border-radius: 8px 0 0 0; }
+.table-purple thead th:last-child  { border-radius: 0 8px 0 0; }
+
+.empty-td {
+  text-align: center !important;
+  color: var(--text-muted);
+  padding: 18px 8px !important;
+}
+
+/* Banner Kelas Terdisiplin */
+.dash-trophy-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #281645 0%, #1b112d 100%);
+}
+
+.trophy-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.trophy-icon {
+  font-size: 2.2rem;
+  animation: trophyBounce 2.8s ease-in-out infinite;
+}
+
+.trophy-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #f5c542;
+}
+
+.trophy-classes {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 2px 0;
+}
+
+.trophy-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.trophy-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  background: rgba(245, 197, 66, 0.12);
+  color: #f5c542;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Maskot Mengambang & Musik FAB */
+.floating-mascot {
+  position: fixed;
+  bottom: 14px;
+  width: 115px;
+  height: auto;
+  pointer-events: none;
+  z-index: 40;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+  animation: mascotFloat 4s ease-in-out infinite;
+}
+
+.mascot-left  { left: 252px; }
+.mascot-right { right: 18px; animation-delay: 1.2s; }
+
+.music-fab {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(26, 18, 38, 0.9);
+  color: #f8f5ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Keyframes Animasi */
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.45); opacity: 0.55; }
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-9px); }
+}
+
+@keyframes trophyBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-5px) rotate(4deg); }
+}
+
+.anim-fade-up {
+  animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1180px) {
+  .hidden-mobile { display: none !important; }
+}
