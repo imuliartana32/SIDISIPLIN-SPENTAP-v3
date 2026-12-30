@@ -6,6 +6,7 @@
   <title>SIDISIPLIN SPENTAP v3</title>
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 <!-- HALAMAN LOGIN -->
@@ -90,22 +91,168 @@
       </header>
 
       <main class="content">
-        <!-- PANEL: DASHBOARD -->
+        
+      <!-- PANEL: DASHBOARD -->
         <section id="panel-dashboard" class="view-panel">
-          <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">Total Siswa</div><div class="stat-value" id="dashStudents">0</div></div>
-            <div class="stat-card"><div class="stat-label">Total Kelas</div><div class="stat-value" id="dashClasses">0</div></div>
-            <div class="stat-card"><div class="stat-label">Kehadiran Hari Ini</div><div class="stat-value" style="color:var(--color-success)" id="dashPctToday">0%</div></div>
-            <div class="stat-card"><div class="stat-label">Pelanggaran Bulan Ini</div><div class="stat-value" style="color:var(--color-danger)" id="dashVioMonth">0</div></div>
-          </div>
-          <div class="grid-2">
-            <div class="card">
-              <h3>Kelas Belum Presensi Hari Ini</h3>
-              <div id="dashMissingClasses">-</div>
+          <!-- Hero Banner Ucapan & Jam Live WITA -->
+          <div class="dash-hero anim-fade-up">
+            <div class="dash-hero-left">
+              <h2 id="dashGreeting">Selamat Malam, Pengguna</h2>
+              <p class="dash-hero-sub">Terima kasih atas dedikasinya hari ini. &bull; <span id="dashSubTime">--.--.-- WITA</span></p>
+              <p class="dash-hero-period">Tahun Pelajaran Aktif: <strong id="dashActivePeriod">2026/2027 — Semester Ganjil</strong></p>
+              <div class="dash-clock-pill">
+                <span class="clock-dot"></span>
+                <span id="dashLiveClock">Memuat waktu WITA...</span>
+              </div>
             </div>
-            <div class="card">
-              <h3>5 Pelanggaran Terbaru</h3>
-              <div id="dashLatestViolations">-</div>
+            <div class="dash-hero-right">
+              <span class="badge-operasional">Operasional Aktif</span>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Statistik Utama -->
+          <div class="stats-grid dash-stagger">
+            <div class="stat-card">
+              <div class="stat-label">Total Kelas Terdaftar</div>
+              <div class="stat-value text-gold" id="dashClasses">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Siswa</div>
+              <div class="stat-value text-gold" id="dashStudents">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Akun Pengguna</div>
+              <div class="stat-value text-gold" id="dashUsers">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Audit Log</div>
+              <div class="stat-value text-gold" id="dashAuditCount">-</div>
+            </div>
+          </div>
+
+          <!-- 2 Grafik Rekap Presensi -->
+          <div class="grid-2">
+            <div class="card dash-card-glow">
+              <div class="card-head-row">
+                <h3>🗓️ Rekap Presensi Hari Ini</h3>
+                <span class="pill-gold" id="dashPctToday">0% Hadir</span>
+              </div>
+              <div class="chart-box-pie">
+                <canvas id="chartAttToday"></canvas>
+              </div>
+              <div class="mini-legend" id="legendAttToday">
+                <span class="lg-hadir">● Hadir: 0</span>
+                <span class="lg-sakit">● Sakit: 0</span>
+                <span class="lg-izin">● Izin: 0</span>
+                <span class="lg-alpa">● Alpa: 0</span>
+                <span class="lg-telat">● Terlambat: 0</span>
+              </div>
+            </div>
+
+            <div class="card dash-card-glow">
+              <div class="card-head-row">
+                <h3>📊 Rekap Presensi Bulanan</h3>
+                <span class="pill-purple" id="dashPctMonth">0% Hadir</span>
+              </div>
+              <div class="chart-box-pie">
+                <canvas id="chartAttMonth"></canvas>
+              </div>
+              <div class="mini-legend" id="legendAttMonth">
+                <span class="lg-hadir">● Hadir: 0</span>
+                <span class="lg-sakit">● Sakit: 0</span>
+                <span class="lg-izin">● Izin: 0</span>
+                <span class="lg-alpa">● Alpa: 0</span>
+                <span class="lg-telat">● Terlambat: 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Peringatan Presensi Hari Ini -->
+          <div class="card dash-card-glow">
+            <div class="card-head-row" style="flex-wrap:wrap;">
+              <h3>🚨 Peringatan Presensi Hari Ini (Alpa / Terlambat)</h3>
+              <span class="missing-hint" id="dashMissingClasses">Semua kelas sudah mengisi presensi.</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table-purple">
+                <thead>
+                  <tr><th>Siswa</th><th>Kelas</th><th>Status</th><th>Keterangan</th></tr>
+                </thead>
+                <tbody id="dashAlertTodayBody">
+                  <tr><td colspan="4" class="empty-td">Tidak ada siswa Alpa atau Terlambat hari ini.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2 Kartu Ringkasan Pelanggaran Bulan Ini -->
+          <div class="grid-2">
+            <div class="stat-card">
+              <div class="stat-label">Kejadian Pelanggaran (Bulan Ini)</div>
+              <div class="stat-value text-gold" id="dashVioMonth">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Akumulasi Poin (Bulan Ini)</div>
+              <div class="stat-value" style="color:var(--color-danger)" id="dashVioPoints">0</div>
+            </div>
+          </div>
+
+          <!-- Banner Kelas Terdisiplin Bulan Ini -->
+          <div class="dash-trophy-banner dash-card-glow">
+            <div class="trophy-left">
+              <div class="trophy-icon">🏆</div>
+              <div>
+                <div class="trophy-label">KELAS TERDISIPLIN BULAN INI</div>
+                <div class="trophy-classes" id="dashBestClasses">Memuat...</div>
+                <div class="trophy-sub" id="dashBestSub">Luar biasa! Nol pelanggaran tercatat bulan ini.</div>
+              </div>
+            </div>
+            <div class="trophy-badge" id="dashBestBadge">✨ 0 Pelanggaran</div>
+          </div>
+
+          <!-- 2 Grafik Pelanggaran -->
+          <div class="grid-2">
+            <div class="card dash-card-glow">
+              <h3>📊 Pelanggaran per Kelas</h3>
+              <div class="chart-box-bar">
+                <canvas id="chartVioByClass"></canvas>
+              </div>
+            </div>
+            <div class="card dash-card-glow">
+              <h3>📈 Tren Pelanggaran Bulanan (6 Bulan)</h3>
+              <div class="chart-box-bar">
+                <canvas id="chartVioTrend"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Tabel Terbawah -->
+          <div class="grid-2">
+            <div class="card dash-card-glow">
+              <h3>🕒 5 Pelanggaran Terbaru</h3>
+              <div class="table-wrap">
+                <table class="table-purple">
+                  <thead>
+                    <tr><th>Tanggal</th><th>Siswa</th><th>Kelas</th><th>Uraian</th><th>Poin</th></tr>
+                  </thead>
+                  <tbody id="dashLatestVioBody">
+                    <tr><td colspan="5" class="empty-td">Belum ada data pelanggaran.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card dash-card-glow">
+              <h3>⚠️ Top 5 Siswa Poin Tertinggi</h3>
+              <div class="table-wrap">
+                <table class="table-purple">
+                  <thead>
+                    <tr><th>Siswa</th><th>Kelas</th><th>Kejadian</th><th>Total Poin</th></tr>
+                  </thead>
+                  <tbody id="dashTopStudentsBody">
+                    <tr><td colspan="4" class="empty-td">Belum ada data pelanggaran.</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
