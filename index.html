@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDISIPLIN SPENTAP v3</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- HALAMAN LOGIN -->
+  <section id="loginView" class="login-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <h1>SIDISIPLIN SPENTAP</h1>
+        <p>SMP Negeri Satu Atap 3 Sukasada</p>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" placeholder="admin" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button id="btnLogin" type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+      <div style="margin-top:16px; display:flex; justify-content:space-between; font-size:0.82rem;">
+        <a href="portal.html" style="color:var(--accent); text-decoration:none;">Portal Orang Tua →</a>
+        <a href="kartu.html" style="color:var(--text-muted); text-decoration:none;">Cetak Kartu</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>SIDISIPLIN SPENTAP</h2>
+        <span>Versi 3.0</span>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-view="attendance">✅ Presensi Harian</button>
+        <button class="nav-btn" data-view="violations">⚠️ Pelanggaran</button>
+        <button class="nav-btn" data-view="master">📚 Data Master</button>
+        <button class="nav-btn hidden" id="navAdmin" data-view="admin">🛡️ Admin & Log</button>
+        <a class="nav-btn" href="kartu.html" style="text-decoration:none;">🪪 Cetak Kartu</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-sm" onclick="Theme.toggle()">🌓 Ganti Tema</button>
+        <button class="btn btn-danger btn-sm" onclick="doLogout()">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub">Ringkasan kehadiran & kedisiplinan hari ini</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="userBadge" style="font-size:0.82rem; color:var(--text-muted);"></span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- PANEL: DASHBOARD -->
+        <section id="panel-dashboard" class="view-panel">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Total Siswa</div><div class="stat-value" id="dashStudents">0</div></div>
+            <div class="stat-card"><div class="stat-label">Total Kelas</div><div class="stat-value" id="dashClasses">0</div></div>
+            <div class="stat-card"><div class="stat-label">Kehadiran Hari Ini</div><div class="stat-value" style="color:var(--color-success)" id="dashPctToday">0%</div></div>
+            <div class="stat-card"><div class="stat-label">Pelanggaran Bulan Ini</div><div class="stat-value" style="color:var(--color-danger)" id="dashVioMonth">0</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Kelas Belum Presensi Hari Ini</h3>
+              <div id="dashMissingClasses">-</div>
+            </div>
+            <div class="card">
+              <h3>5 Pelanggaran Terbaru</h3>
+              <div id="dashLatestViolations">-</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: PRESENSI -->
+        <section id="panel-attendance" class="view-panel hidden">
+          <div class="card">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="attDate">Tanggal</label>
+                <input id="attDate" type="date" />
+              </div>
+              <div class="form-group">
+                <label for="attClass">Kelas</label>
+                <select id="attClass"></select>
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button class="btn btn-primary btn-full" onclick="loadAttendanceSheet()">Tampilkan Siswa</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Nama Siswa</th><th>Status</th><th>Catatan</th></tr></thead>
+                <tbody id="attTableBody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Pilih kelas dan tanggal lalu klik Tampilkan Siswa.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="attSaveWrap" class="hidden" style="margin-top:14px; text-align:right;">
+              <button id="btnSaveAtt" class="btn btn-primary" onclick="saveAttendance()">Simpan Presensi</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: PELANGGARAN -->
+        <section id="panel-violations" class="view-panel hidden">
+          <div class="card">
+            <h3>Catat Pelanggaran Baru</h3>
+            <form id="vioForm">
+              <div class="form-row">
+                <div class="form-group"><label for="vioDate">Tanggal</label><input id="vioDate" type="date" required /></div>
+                <div class="form-group"><label for="vioClass">Kelas</label><select id="vioClass" required></select></div>
+                <div class="form-group"><label for="vioStudent">Siswa</label><select id="vioStudent" required></select></div>
+              </div>
+              <div class="form-group"><label for="vioDetail">Uraian Pelanggaran</label><select id="vioDetail" required></select></div>
+              <div class="form-group"><label for="vioNotes">Catatan Tambahan</label><textarea id="vioNotes" placeholder="Kronologi singkat (opsional)"></textarea></div>
+              <button type="submit" class="btn btn-primary">Simpan Pelanggaran</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Riwayat Pelanggaran Terbaru</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Siswa</th><th>Uraian</th><th>Poin</th><th>Aksi</th></tr></thead>
+                <tbody id="vioTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: DATA MASTER -->
+        <section id="panel-master" class="view-panel hidden">
+          <div class="card">
+            <h3>Tambah Siswa Baru</h3>
+            <form id="addStudentForm">
+              <div class="form-row">
+                <div class="form-group"><label>NIS</label><input id="mStdNis" type="text" /></div>
+                <div class="form-group"><label>NISN</label><input id="mStdNisn" type="text" /></div>
+                <div class="form-group"><label>Nama Lengkap</label><input id="mStdName" type="text" required /></div>
+                <div class="form-group"><label>Kelas</label><select id="mStdClass" required></select></div>
+                <div class="form-group"><label>L/P</label><select id="mStdGender"><option value="L">L</option><option value="P">P</option></select></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Tambah Siswa</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Daftar Siswa</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>NIS</th><th>NISN</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr></thead>
+                <tbody id="mStudentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: ADMIN -->
+        <section id="panel-admin" class="view-panel hidden">
+          <div class="card">
+            <h3>Backup Database</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-top:-6px;">Salin seluruh Google Sheet ke folder backup di Google Drive.</p>
+            <button id="btnBackup" class="btn btn-primary" onclick="triggerBackup()">💾 Jalankan Backup Sekarang</button>
+          </div>
+          <div class="card">
+            <h3>Audit Log Aktivitas Terbaru</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Modul</th></tr></thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
