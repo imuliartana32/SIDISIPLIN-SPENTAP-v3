@@ -1106,3 +1106,48 @@ body.sidebar-is-collapsed .mascot-left {
   z-index: 15;
   transition: opacity 0.25s ease;
 }
+
+/* ==================== PERBAIKAN LAYOUT FLEX & SIDEBAR RESPONSIF ==================== */
+.app-layout,
+.app-shell,
+.layout-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+}
+
+/* Pembungkus kanan (Topbar di atas, Konten di bawah) */
+.main-wrap,
+.app-main,
+.content-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+/* Topbar selalu penuh selebar area kanan */
+header.topbar {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+/* Konten selalu di bawah topbar & penuh 100% */
+main.content {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  flex: 1 1 auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Setiap panel di dalam konten melebar penuh & tidak terdorong ke kanan */
+main.content > .view-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
