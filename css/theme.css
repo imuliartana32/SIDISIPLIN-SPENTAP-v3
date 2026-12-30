@@ -1,0 +1,110 @@
+/**
+ * SIDISIPLIN SPENTAP v3 - Design Tokens & Theme
+ * File: css/theme.css
+ * Fungsi: Variabel warna Dark/Light konsisten & gaya Toast tunggal.
+ */
+
+:root,
+[data-theme="dark"] {
+  /* Warna Utama (Brand) */
+  --accent: #f5c542;
+  --accent-hover: #ffd666;
+  --accent-soft: rgba(245, 197, 66, 0.14);
+
+  /* Latar Belakang */
+  --bg-body: #0f0a17;
+  --bg-surface: #1a1226;
+  --bg-card: #221733;
+  --bg-input: #140d1e;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+
+  /* Teks & Garis */
+  --text-main: #f8f5ff;
+  --text-muted: #b0a3c6;
+  --border-color: rgba(255, 255, 255, 0.1);
+
+  /* Status Semantik */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+  --color-danger: #ef4444;
+  --color-late: #f97316;
+
+  /* Bayangan & Radius */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+[data-theme="light"] {
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-soft: rgba(180, 83, 9, 0.1);
+
+  --bg-body: #f4f2f8;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #f9f8fc;
+  --bg-hover: rgba(15, 10, 23, 0.04);
+
+  --text-main: #1a1226;
+  --text-muted: #645878;
+  --border-color: rgba(26, 18, 38, 0.12);
+
+  --shadow-sm: 0 2px 8px rgba(26, 18, 38, 0.06);
+  --shadow-md: 0 8px 24px rgba(26, 18, 38, 0.1);
+}
+
+/* Reset Dasar */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-body);
+  color: var(--text-main);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Toast Notification Tunggal */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: auto;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-success { background: var(--color-success); }
+.toast-error   { background: var(--color-danger); }
+.toast-warning { background: var(--color-warning); color: #111; }
+.toast-info    { background: var(--color-info); }
