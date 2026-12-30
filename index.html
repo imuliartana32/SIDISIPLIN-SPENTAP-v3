@@ -60,30 +60,31 @@
   </section>
   <!-- APLIKASI UTAMA -->
   <div id="appView" class="app-shell hidden">
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <h2>SIDISIPLIN SPENTAP</h2>
-        <span>Versi 3.0</span>
-      </div>
-      <nav class="nav-list">
-        <button class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
-        <button class="nav-btn" data-view="attendance">✅ Presensi Harian</button>
-        <button class="nav-btn" data-view="violations">⚠️ Pelanggaran</button>
-        <button class="nav-btn" data-view="master">📚 Data Master</button>
-        <button class="nav-btn hidden" id="navAdmin" data-view="admin">🛡️ Admin & Log</button>
-        <a class="nav-btn" href="kartu.html" style="text-decoration:none;">🪪 Cetak Kartu</a>
-      </nav>
-      <div class="sidebar-footer">
-        <button class="btn btn-outline btn-sm" onclick="Theme.toggle()">🌓 Ganti Tema</button>
-        <button class="btn btn-danger btn-sm" onclick="doLogout()">Keluar</button>
-      </div>
-    </aside>
+  <header class="topbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button id="btnToggleSidebar" type="button" class="hamburger-3d" onclick="toggleSidebar()" title="Tampilkan / Lipat Menu">
+            ☰
+          </button>
+          <div class="topbar-title">
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="pageSub">Ringkasan kehadiran & kedisiplinan hari ini</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="userBadge" style="font-size:0.82rem; color:var(--text-muted);"></span>
+        </div>
+      </header>
 
     <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-title">
-          <h1 id="pageTitle">Dashboard</h1>
-          <p id="pageSub">Ringkasan kehadiran & kedisiplinan hari ini</p>
+    <header class="topbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button id="btnToggleSidebar" type="button" class="hamburger-3d" onclick="toggleSidebar()" title="Tampilkan / Lipat Menu">
+            ☰
+          </button>
+          <div class="topbar-title">
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="pageSub">Ringkasan kehadiran & kedisiplinan hari ini</p>
+          </div>
         </div>
         <div class="topbar-actions">
           <span id="userBadge" style="font-size:0.82rem; color:var(--text-muted);"></span>
