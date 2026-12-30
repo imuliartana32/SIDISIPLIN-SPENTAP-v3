@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cetak Kartu Siswa — SIDISIPLIN SPENTAP</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    select, input {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--accent); color: #140d1e; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+
+    /* Grid Kartu Bolak-Balik */
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card-pair {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .id-card {
+      width: 325px;
+      height: 204px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #1b1129 0%, #2d1b45 100%);
+      color: #fff;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .id-card.back {
+      background: linear-gradient(135deg, #ffffff 0%, #f4f1f8 100%);
+      color: #1a1226;
+      border: 1px solid #d1c7e0;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(245, 197, 66, 0.35);
+      padding-bottom: 6px;
+    }
+    .card-head .school {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #f5c542;
+    }
+    .card-head .tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(245, 197, 66, 0.2);
+      color: #f5c542;
+    }
+    .card-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      padding-top: 8px;
+    }
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-info .name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      word-wrap: break-word;
+    }
+    .card-info .meta {
+      font-size: 0.74rem;
+      opacity: 0.85;
+      line-height: 1.45;
+    }
+    .qr-box {
+      background: #fff;
+      padding: 5px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-foot {
+      font-size: 0.65rem;
+      opacity: 0.75;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .container { padding: 0; max-width: none; }
+      .cards-grid { gap: 10px; }
+      .id-card {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar no-print">
+      <div>
+        <h2 style="margin:0; font-size:1.15rem; color:var(--accent);">Generator Kartu Siswa (Bolak-Balik)</h2>
+        <p style="margin:2px 0 0; font-size:0.82rem; color:var(--text-muted);">Depan: QR Presensi &nbsp;|&nbsp; Belakang: QR Portal Orang Tua Aman</p>
+      </div>
+      <div class="filters">
+        <select id="filterClass">
+          <option value="">Semua Kelas</option>
+        </select>
+        <input id="filterSearch" type="text" placeholder="Cari nama / NIS..." />
+        <button class="btn btn-outline" onclick="Theme.toggle()">🌓</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak PDF</button>
+      </div>
+    </div>
+
+    <div id="statusMsg" style="text-align:center; padding:40px; color:var(--text-muted);">Memuat data siswa...</div>
+    <div id="cardsContainer" class="cards-grid"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    Theme.init();
+
+    let allStudents = [];
+
+    function getPortalBaseUrl() {
+      const url = new URL('portal.html', window.location.href);
+      return url.href;
+    }
+
+    async function loadStudents() {
+      try {
+        const res = await apiCall('getAllStudentsForCards', {}, { requireAuth: false });
+        if (!res || !res.success) {
+          document.getElementById('statusMsg').textContent = res?.message || 'Gagal memuat data siswa.';
+          return;
+        }
+        allStudents = res.students || [];
+        populateClassFilter();
+        renderCards();
+      } catch (err) {
+        document.getElementById('statusMsg').textContent = 'Gagal terhubung ke server API.';
+      }
+    }
+
+    function populateClassFilter() {
+      const classes = [...new Set(allStudents.map(s => s.class_name))].sort();
+      const sel = document.getElementById('filterClass');
+      classes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = `Kelas ${c}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderCards() {
+      const cls = document.getElementById('filterClass').value;
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      const filtered = allStudents.filter(s => {
+        if (cls && s.class_name !== cls) return false;
+        if (q && !s.full_name.toLowerCase().includes(q) && !String(s.nis).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const statusEl = document.getElementById('statusMsg');
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = '';
+
+      if (!filtered.length) {
+        statusEl.textContent = 'Tidak ada siswa yang sesuai filter.';
+        statusEl.style.display = 'block';
+        return;
+      }
+      statusEl.style.display = 'none';
+
+      const portalBase = getPortalBaseUrl();
+
+      filtered.forEach((s, idx) => {
+        const pair = document.createElement('div');
+        pair.className = 'card-pair';
+
+        const qrFrontId = `qr-front-${idx}`;
+        const qrBackId = `qr-back-${idx}`;
+        const portalUrl = s.portal_token
+          ? `${portalBase}?token=${encodeURIComponent(s.portal_token)}`
+          : portalBase;
+
+        pair.innerHTML = `
+          <!-- Sisi Depan (Presensi) -->
+          <div class="id-card">
+            <div class="card-head">
+              <span class="school">SMPN SATU ATAP 3 SUKASADA</span>
+              <span class="tag">PRESENSI</span>
+            </div>
+            <div class="card-body">
+              <div class="card-info">
+                <div class="name">${s.full_name}</div>
+                <div class="meta">
+                  Kelas: <strong>${s.class_name}</strong><br/>
+                  NIS: <strong>${s.nis || '-'}</strong><br/>
+                  NISN: ${s.nisn || '-'}
+                </div>
+              </div>
+              <div class="qr-box"><div id="${qrFrontId}"></div></div>
+            </div>
+            <div class="card-foot">
+              <span>SIDISIPLIN SPENTAP</span>
+              <span>${s.student_id}</span>
+            </div>
+          </div>
+
+          <!-- Sisi Belakang (Portal Orang Tua) -->
+          <div class="id-card back">
+            <div class="card-head" style="border-bottom-color:#d1c7e0;">
+              <span class="school" style="color:#4c1d95;">PORTAL ORANG TUA</span>
+              <span class="tag" style="background:#ede9fe; color:#4c1d95;">SCAN QR</span>
+            </div>
+            <div class="card-body">
+              <div class="card-info">
+                <div class="name" style="font-size:0.86rem;">Pantau Kehadiran & Kedisiplinan</div>
+                <div class="meta" style="color:#4b415a;">
+                  Arahkan kamera HP ke QR Code di samping untuk membuka laporan <strong>${s.full_name}</strong> secara aman tanpa password.
+                </div>
+              </div>
+              <div class="qr-box" style="border:1px solid #ddd;"><div id="${qrBackId}"></div></div>
+            </div>
+            <div class="card-foot" style="color:#6b5f7a;">
+              <span>Jaga kerahasiaan kartu ini</span>
+              <span>Token Aktif</span>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(pair);
+
+        // Generate QR Depan (ID Siswa untuk Scan Presensi)
+        new QRCode(document.getElementById(qrFrontId), {
+          text: s.student_id,
+          width: 78,
+          height: 78,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        // Generate QR Belakang (Link Aman Portal Token)
+        new QRCode(document.getElementById(qrBackId), {
+          text: portalUrl,
+          width: 78,
+          height: 78,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      });
+    }
+
+    document.getElementById('filterClass').addEventListener('change', renderCards);
+    document.getElementById('filterSearch').addEventListener('input', renderCards);
+    loadStudents();
+  </script>
+</body>
+</html>
