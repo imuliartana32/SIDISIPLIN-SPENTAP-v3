@@ -91,8 +91,111 @@ async function ensureMaster(force = false) {
   return State.master;
 }
 
-/* ==================== DASHBOARD ==================== */
+/* ==================== DASHBOARD ENHANCED ==================== */
+const DashCharts = { today: null, month: null, byClass: null, trend: null };
+let clockTimer = null;
+
+function startWitaClock() {
+  if (clockTimer) return;
+  const update = () => {
+    const now = new Date();
+    const tgl = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Makassar',
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    }).format(now);
+    const jam = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Makassar',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).format(now).replace(/\./g, ':');
+
+    const elClock = document.getElementById('dashLiveClock');
+    const elSub = document.getElementById('dashSubTime');
+    if (elClock) elClock.textContent = `${tgl} • ${jam} WITA`;
+    if (elSub) elSub.textContent = `${jam.replace(/:/g, '.')} WITA`;
+
+    const hour = Number(jam.slice(0, 2));
+    let greet = 'Selamat Malam';
+    let icon = '🌙';
+    if (hour >= 4 && hour < 11) { greet = 'Selamat Pagi'; icon = '🌤️'; }
+    else if (hour >= 11 && hour < 15) { greet = 'Selamat Siang'; icon = '☀️'; }
+    else if (hour >= 15 && hour < 18) { greet = 'Selamat Sore'; icon = '🌅'; }
+
+    const user = Auth.getUser();
+    const elGreet = document.getElementById('dashGreeting');
+    if (elGreet && user) elGreet.textContent = `${icon} ${greet}, ${user.full_name}`;
+  };
+  update();
+  clockTimer = setInterval(update, 1000);
+}
+
+function animateCount(elId, target, suffix = '') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (target === null || target === undefined || isNaN(target)) {
+    el.textContent = '-';
+    return;
+  }
+  const end = Number(target);
+  const startTime = performance.now();
+  const duration = 650;
+  const step = (now) => {
+    const p = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(end * eased) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function renderPieChart(key, canvasId, attObj) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx || typeof Chart === 'undefined') return;
+  if (DashCharts[key]) DashCharts[key].destroy();
+
+  const hasData = (attObj.total || 0) > 0;
+  DashCharts[key] = new Chart(ctx, {
+    type: 'pie',
+    data: hasData ? {
+      labels: ['Hadir', 'Sakit', 'Izin', 'Alpa', 'Terlambat'],
+      datasets: [{
+        data: [attObj.HADIR, attObj.SAKIT, attObj.IZIN, attObj.ALPA, attObj.TERLAMBAT],
+        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#a855f7'],
+        borderColor: '#1a1226',
+        borderWidth: 2
+      }]
+    } : {
+      labels: ['Belum Ada Data'],
+      datasets: [{
+        data: [100],
+        backgroundColor: ['#3b4a5e'],
+        borderColor: '#1a1226',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function toggleBgMusic() {
+  const audio = document.getElementById('bgMusic');
+  const btn = document.getElementById('btnMusicToggle');
+  if (!audio || !btn) return;
+  if (audio.paused) {
+    audio.play().then(() => { btn.textContent = '🔊 Musik On'; }).catch(() => {
+      showToast('File assets/musik-latar.mp3 belum tersedia.', 'info');
+    });
+  } else {
+    audio.pause();
+    btn.textContent = '🔇 Musik Off';
+  }
+}
+
 async function loadDashboard() {
+  startWitaClock();
   try {
     const res = await apiCall('getDashboardSummary');
     if (!res || !res.success) {
@@ -100,37 +203,141 @@ async function loadDashboard() {
       return;
     }
 
-    document.getElementById('dashStudents').textContent = res.stats.totalStudents;
-    document.getElementById('dashClasses').textContent = res.stats.totalClasses;
-    document.getElementById('dashPctToday').textContent = `${res.attendance.today.pct}%`;
-    document.getElementById('dashVioMonth').textContent = res.violations.monthCount;
+    document.getElementById('dashActivePeriod').textContent = res.activePeriod;
+    animateCount('dashClasses', res.stats.totalClasses);
+    animateCount('dashStudents', res.stats.totalStudents);
+    animateCount('dashUsers', res.stats.totalUsers);
+    animateCount('dashAuditCount', res.stats.totalAuditLogs);
 
-    const missingWrap = document.getElementById('dashMissingClasses');
-    if (!res.attendance.missingClasses.length) {
-      missingWrap.innerHTML = '<p style="color:var(--color-success); font-size:0.88rem; margin:0;">Semua kelas sudah mengisi presensi hari ini.</p>';
+    const t = res.attendance.today;
+    const m = res.attendance.month;
+    document.getElementById('dashPctToday').textContent = `${t.pct}% Hadir`;
+    document.getElementById('dashPctMonth').textContent = `${m.pct}% Hadir`;
+
+    document.getElementById('legendAttToday').innerHTML =
+      `<span class="lg-hadir">● Hadir: ${t.HADIR}</span><span class="lg-sakit">● Sakit: ${t.SAKIT}</span>` +
+      `<span class="lg-izin">● Izin: ${t.IZIN}</span><span class="lg-alpa">● Alpa: ${t.ALPA}</span><span class="lg-telat">● Terlambat: ${t.TERLAMBAT}</span>`;
+    document.getElementById('legendAttMonth').innerHTML =
+      `<span class="lg-hadir">● Hadir: ${m.HADIR}</span><span class="lg-sakit">● Sakit: ${m.SAKIT}</span>` +
+      `<span class="lg-izin">● Izin: ${m.IZIN}</span><span class="lg-alpa">● Alpa: ${m.ALPA}</span><span class="lg-telat">● Terlambat: ${m.TERLAMBAT}</span>`;
+
+    renderPieChart('today', 'chartAttToday', t);
+    renderPieChart('month', 'chartAttMonth', m);
+
+    // Peringatan Presensi Hari Ini
+    const missEl = document.getElementById('dashMissingClasses');
+    missEl.textContent = res.attendance.missingClasses.length
+      ? 'Kelas belum isi presensi: ' + res.attendance.missingClasses.join(', ')
+      : 'Semua kelas sudah mengisi presensi hari ini.';
+
+    const alertBody = document.getElementById('dashAlertTodayBody');
+    if (!res.attendance.alertToday.length) {
+      alertBody.innerHTML = '<tr><td colspan="4" class="empty-td">Tidak ada siswa Alpa atau Terlambat hari ini.</td></tr>';
     } else {
-      missingWrap.innerHTML = res.attendance.missingClasses
-        .map(c => `<span class="badge badge-ALPA" style="margin:3px;">${c}</span>`).join('');
+      alertBody.innerHTML = res.attendance.alertToday.map(a => `
+        <tr>
+          <td><strong>${a.name}</strong></td>
+          <td>${a.className}</td>
+          <td><span class="badge badge-${a.status}">${a.status}</span></td>
+          <td>${a.notes || '-'}</td>
+        </tr>`).join('');
     }
 
-    const latestWrap = document.getElementById('dashLatestViolations');
-    if (!res.violations.latest5.length) {
-      latestWrap.innerHTML = '<p style="color:var(--text-muted); font-size:0.88rem; margin:0;">Belum ada catatan pelanggaran.</p>';
-    } else {
-      latestWrap.innerHTML = `
-        <div class="table-wrap"><table>
-          <thead><tr><th>Tanggal</th><th>Siswa</th><th>Pelanggaran</th><th>Poin</th></tr></thead>
-          <tbody>
-            ${res.violations.latest5.map(v => `
-              <tr>
-                <td>${v.date}</td>
-                <td><strong>${v.name}</strong><br><small style="color:var(--text-muted)">${v.className}</small></td>
-                <td>${v.description}</td>
-                <td style="color:var(--color-danger); font-weight:700;">+${v.points}</td>
-              </tr>`).join('')}
-          </tbody>
-        </table></div>`;
+    // Ringkasan Pelanggaran & Kelas Terdisiplin
+    animateCount('dashVioMonth', res.violations.monthCount);
+    animateCount('dashVioPoints', res.violations.monthPoints);
+
+    const labels = res.violations.byClassLabels || [];
+    const vals = res.violations.byClassValues || [];
+    const minVal = vals.length ? Math.min(...vals) : 0;
+    const bestClasses = labels.filter((_, i) => vals[i] === minVal);
+    document.getElementById('dashBestClasses').textContent = bestClasses.length
+      ? 'Kelas ' + bestClasses.join(', ')
+      : '-';
+    document.getElementById('dashBestBadge').textContent = `✨ ${minVal} Pelanggaran`;
+    document.getElementById('dashBestSub').textContent = minVal === 0
+      ? 'Luar biasa! Nol pelanggaran tercatat bulan ini.'
+      : `Paling tertib dengan ${minVal} catatan pelanggaran.`;
+
+    // Grafik Bar: Pelanggaran per Kelas
+    if (typeof Chart !== 'undefined') {
+      if (DashCharts.byClass) DashCharts.byClass.destroy();
+      DashCharts.byClass = new Chart(document.getElementById('chartVioByClass'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Pelanggaran',
+            data: vals,
+            backgroundColor: '#a855f7',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, suggestedMax: 3, ticks: { stepSize: 1, color: '#b0a3c6' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            x: { ticks: { color: '#f8f5ff' }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Grafik Garis: Tren 6 Bulan
+      if (DashCharts.trend) DashCharts.trend.destroy();
+      DashCharts.trend = new Chart(document.getElementById('chartVioTrend'), {
+        type: 'line',
+        data: {
+          labels: res.violations.trendLabels || [],
+          datasets: [{
+            label: 'Kejadian',
+            data: res.violations.trendValues || [],
+            borderColor: '#a855f7',
+            backgroundColor: 'rgba(168,85,247,0.18)',
+            pointBackgroundColor: '#f8f5ff',
+            pointBorderColor: '#a855f7',
+            pointRadius: 5,
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, suggestedMax: 3, ticks: { stepSize: 1, color: '#b0a3c6' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            x: { ticks: { color: '#f8f5ff' }, grid: { display: false } }
+          }
+        }
+      });
     }
+
+    // 5 Pelanggaran Terbaru
+    const latestBody = document.getElementById('dashLatestVioBody');
+    latestBody.innerHTML = res.violations.latest5.length
+      ? res.violations.latest5.map(v => `
+          <tr>
+            <td>${v.date}</td>
+            <td><strong>${v.name}</strong></td>
+            <td>${v.className}</td>
+            <td>${v.description}</td>
+            <td style="color:var(--color-danger); font-weight:700;">+${v.points}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="5" class="empty-td">Belum ada data pelanggaran.</td></tr>';
+
+    // Top 5 Siswa Poin Tertinggi
+    const topBody = document.getElementById('dashTopStudentsBody');
+    topBody.innerHTML = res.violations.top5Students.length
+      ? res.violations.top5Students.map(s => `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.className}</td>
+            <td>${s.count}x</td>
+            <td style="color:var(--color-danger); font-weight:800;">${s.totalPoints}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="4" class="empty-td">Belum ada data pelanggaran.</td></tr>';
   } catch (e) {
     showToast('Gagal memuat ringkasan dashboard.', 'error');
   }
