@@ -58,6 +58,7 @@
       </div>
     </div>
   </section>
+
 <!-- APLIKASI UTAMA -->
   <div id="appView" class="app-shell hidden">
     <aside id="sidebar" class="sidebar">
@@ -69,7 +70,7 @@
         </div>
       </div>
 
-<nav class="nav-list">
+      <nav class="nav-list">
         <button class="nav-btn active" data-view="dashboard" title="Dashboard">
           <span class="ico-3d ico-gold">🏠</span>
           <span class="nav-label">Dashboard</span>
@@ -117,7 +118,7 @@
         <button class="nav-btn" data-view="masterVio" title="Master Pelanggaran">
           <span class="ico-3d ico-red">⚙️</span>
           <span class="nav-label">Master Pelanggaran</span>
-        </button>        
+        </button>
       </nav>
     </aside>
 
@@ -138,10 +139,10 @@
           <button type="button" class="btn-top-logout" onclick="doLogout()">🚪 Keluar</button>
         </div>
       </header>
-      
+
       <main class="content">
-        
-      <!-- PANEL: DASHBOARD -->
+
+        <!-- PANEL: DASHBOARD -->
         <section id="panel-dashboard" class="view-panel">
           <!-- Hero Banner Ucapan & Jam Live WITA -->
           <div class="dash-hero anim-fade-up">
@@ -308,7 +309,7 @@
 
         <!-- PANEL: PRESENSI -->
         <section id="panel-attendance" class="view-panel hidden">
-<div class="card dash-card-glow">
+          <div class="card dash-card-glow">
             <h3>✅ Input Presensi Siswa (Hybrid: Manual & Scan QR)</h3>
             <div class="pill-tabs" style="margin-bottom:14px;">
               <button type="button" class="pill-tab active" id="tabAttManual" onclick="switchAttMode('manual')">📝 Presensi Manual</button>
@@ -342,7 +343,6 @@
               Mode kamera Scan Kode QR siap digunakan. Pastikan izin kamera browser aktif.
             </div>
           </div>
-        </div>
         </section>
 
         <!-- PANEL: PELANGGARAN -->
@@ -361,7 +361,7 @@
             </form>
           </div>
           <div class="card">
-          <div class="card-head-row" style="flex-wrap:wrap; margin-bottom:12px;">
+            <div class="card-head-row" style="flex-wrap:wrap; margin-bottom:12px;">
               <h3 style="margin:0;">📜 Riwayat Pelanggaran Terbaru</h3>
               <div class="btn-csv-group no-print">
                 <button type="button" class="btn-purple-pill btn-sm" onclick="exportViolationsExcel()">📊 Export Excel</button>
@@ -393,7 +393,7 @@
             </form>
           </div>
           <div class="card">
-          <div class="card-head-row" style="flex-wrap:wrap; margin-bottom:12px;">
+            <div class="card-head-row" style="flex-wrap:wrap; margin-bottom:12px;">
               <h3 style="margin:0;">📄 Daftar Siswa Terdaftar</h3>
               <div class="btn-csv-group no-print">
                 <button type="button" class="btn-purple-pill btn-sm" onclick="downloadStudentTemplateCsv()">📄 Template CSV</button>
@@ -459,7 +459,7 @@
             </div>
           </div>
         </section>
-        
+
         <!-- ==================== 1. PANEL: REKAP PRESENSI SISWA ==================== -->
         <section id="panel-recap" class="view-panel hidden">
           <div class="card dash-card-glow">
@@ -721,6 +721,7 @@
             </div>
           </div>
         </section>
+
       </main>
     </div>
   </div>
@@ -734,7 +735,7 @@
     🔇 Musik Off
   </button>
   <audio id="bgMusic" loop preload="none" src="assets/musik-latar.mp3"></audio>
-  
+
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
