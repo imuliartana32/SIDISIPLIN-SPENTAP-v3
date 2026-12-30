@@ -8,31 +8,55 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- HALAMAN LOGIN -->
+<!-- HALAMAN LOGIN -->
   <section id="loginView" class="login-page">
-    <div class="login-card">
-      <div class="login-brand">
-        <h1>SIDISIPLIN SPENTAP</h1>
-        <p>SMP Negeri Satu Atap 3 Sukasada</p>
+    <div class="login-split-card">
+      <!-- Kolom Kiri: Maskot & Judul -->
+      <div class="login-left">
+        <div class="mascot-wrap">
+          <img id="loginMascot" src="img/maskot.png" alt="Ilustrasi Siswa SIDISIPLIN SPENTAP" />
+        </div>
+        <h2 class="login-left-title">Sistem Informasi Disiplin Siswa</h2>
+        <p class="login-left-sub">SMP Negeri Satu Atap 3 Sukasada</p>
       </div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginUsername">Username</label>
-          <input id="loginUsername" type="text" placeholder="admin" required autocomplete="username" />
+
+      <!-- Kolom Kanan: Form Login -->
+      <div class="login-right">
+        <div class="login-brand">
+          <img id="loginLogo" src="img/logo-app.png" alt="Logo SIDISIPLIN SPENTAP" class="login-logo-img" />
+          <h1>SIDISIPLIN SPENTAP</h1>
+          <p>Sistem Informasi Disiplin Siswa<br/>SMP Negeri Satu Atap 3 Sukasada</p>
         </div>
-        <div class="form-group">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" required autocomplete="current-password" />
+
+        <div id="loginAlert" class="login-alert"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername" class="label-gold">Username</label>
+            <input id="loginUsername" class="input-light" type="text" placeholder="admin" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword" class="label-gold">Password</label>
+            <input id="loginPassword" class="input-light" type="password" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+
+          <button id="btnLogin" type="submit" class="btn-gold-pill">
+            🔐 Masuk Aplikasi
+          </button>
+        </form>
+
+        <a href="portal.html" class="btn-portal-outline">
+          👨‍👩‍👧 Cek Rekap Siswa / Orang Tua
+        </a>
+
+        <div class="login-theme-wrap">
+          <button type="button" class="btn-theme-pill" onclick="Theme.toggle()">
+            🌓 Ganti Tema (Dark / Light)
+          </button>
         </div>
-        <button id="btnLogin" type="submit" class="btn btn-primary btn-full">Masuk</button>
-      </form>
-      <div style="margin-top:16px; display:flex; justify-content:space-between; font-size:0.82rem;">
-        <a href="portal.html" style="color:var(--accent); text-decoration:none;">Portal Orang Tua →</a>
-        <a href="kartu.html" style="color:var(--text-muted); text-decoration:none;">Cetak Kartu</a>
       </div>
     </div>
   </section>
-
   <!-- APLIKASI UTAMA -->
   <div id="appView" class="app-shell hidden">
     <aside class="sidebar">
