@@ -1095,3 +1095,14 @@ body.sidebar-is-collapsed .mascot-left {
   background: rgba(124, 58, 237, 0.22);
   border: 1px solid rgba(167, 139, 250, 0.4);
 }
+
+/* ==================== UKURAN & TAMPILAN MASKOT ==================== */
+.floating-mascot {
+  width: 110px !important;
+  height: auto !important;
+  max-height: 185px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 15;
+  transition: opacity 0.25s ease;
+}
