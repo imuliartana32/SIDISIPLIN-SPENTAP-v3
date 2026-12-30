@@ -66,6 +66,10 @@ function switchView(viewName) {
   document.querySelectorAll('.view-panel').forEach(panel => {
     panel.classList.toggle('hidden', panel.id !== `panel-${viewName}`);
   });
+  
+  document.querySelectorAll('.floating-mascot').forEach(el => {
+    el.style.display = (viewName === 'dashboard') ? '' : 'none';
+  });
 
   const info = VIEW_TITLES[viewName] || VIEW_TITLES.dashboard;
   document.getElementById('pageTitle').textContent = info.title;
