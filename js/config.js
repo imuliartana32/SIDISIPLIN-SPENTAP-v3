@@ -6,7 +6,7 @@
 
 const APP_CONFIG = {
   // GANTI DENGAN URL WEB APP APPS SCRIPT BARU ANDA:
-  API_URL: 'https://script.google.com/macros/s/TEMPEL_DEPLOYMENT_ID_BARU_DISINI/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbz-Ez69GhqQtnWWhzOyYVEnUrKdMayZKcjTHNoXt3x7UJ424pGHicVkwW1XKqefALPXWQ/exec',
 
   APP_NAME: 'SIDISIPLIN SPENTAP',
   SCHOOL_NAME: 'SMP Negeri Satu Atap 3 Sukasada',
