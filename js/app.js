@@ -646,3 +646,21 @@ if (Auth.getToken() && Auth.getUser()) {
 } else {
   showLoginView();
 }
+
+/* ==================== TOGGLE SIDEBAR ==================== */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (!sb) return;
+  const collapsed = sb.classList.toggle('collapsed');
+  document.body.classList.toggle('sidebar-is-collapsed', collapsed);
+  localStorage.setItem('sidisiplin_sidebar_collapsed', collapsed ? '1' : '0');
+}
+
+// Pulihkan status lipat sidebar saat halaman dibuka ulang
+if (localStorage.getItem('sidisiplin_sidebar_collapsed') === '1') {
+  const sb = document.getElementById('sidebar');
+  if (sb) {
+    sb.classList.add('collapsed');
+    document.body.classList.add('sidebar-is-collapsed');
+  }
+}
