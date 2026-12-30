@@ -924,3 +924,42 @@ th {
 body.sidebar-is-collapsed .mascot-left {
   left: 92px;
 }
+
+/* ==================== TOPBAR PILLS (ADMIN, TEMA, KELUAR) ==================== */
+.pill-role {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f5c542;
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  background: rgba(245, 197, 66, 0.12);
+}
+
+.btn-top-theme,
+.btn-top-logout {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-top-theme {
+  background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+
+.btn-top-logout {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
+.btn-top-theme:hover,
+.btn-top-logout:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
