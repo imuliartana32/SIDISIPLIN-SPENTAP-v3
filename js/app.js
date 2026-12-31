@@ -1035,8 +1035,3 @@ document.addEventListener('mousemove', e => {
   card.style.setProperty('--mx', `${e.clientX - r.left}px`);
   card.style.setProperty('--my', `${e.clientY - r.top}px`);
 });
-
-// Panggil otomatis saat halaman dimuat
-window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(renderDashClassPills, 600);
-});
