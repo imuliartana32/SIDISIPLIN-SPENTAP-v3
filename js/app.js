@@ -971,3 +971,72 @@ function importVioCsv(e) {
   if (!file) return;
   showToast(`File "${file.name}" dipilih. Siap diproses ke server.`, 'info');
 }
+
+/* ==================== STRIP JUMLAH SISWA PER KELAS (L/P) ==================== */
+async function renderDashClassPills() {
+  const box = document.getElementById('dashClassPills');
+  if (!box) return;
+  try {
+    await ensureMaster();
+    const students = (State.master && State.master.students) || [];
+    const classes = (State.master && State.master.classes) || [];
+
+    const map = {};
+    classes.forEach(c => {
+      const name = c.class_name || c.name || c;
+      if (name) map[name] = { total: 0, L: 0, P: 0 };
+    });
+
+    let grandTotal = 0, grandL = 0, grandP = 0;
+    students.forEach(s => {
+      const cls = s.class_name || s.kelas || 'Lainnya';
+      if (!map[cls]) map[cls] = { total: 0, L: 0, P: 0 };
+      const g = String(s.gender || s.jk || s.jenis_kelamin || '').trim().toUpperCase();
+      map[cls].total++;
+      grandTotal++;
+      if (g === 'L' || g.startsWith('LAKI')) { map[cls].L++; grandL++; }
+      else if (g === 'P' || g.startsWith('PEREM')) { map[cls].P++; grandP++; }
+    });
+
+    const entries = Object.entries(map);
+    if (!entries.length) {
+      box.innerHTML = '<div class="class-pill">Belum ada data kelas & siswa.</div>';
+      return;
+    }
+
+    const pillsHtml = entries.map(([cls, d]) => `
+      <div class="class-pill">
+        <span>${cls}: <strong>${d.total}</strong></span>
+        <span style="opacity:0.65;">(</span><span class="cnt-l">♂${d.L}</span>
+        <span class="cnt-p">♀${d.P}</span><span style="opacity:0.65;">)</span>
+      </div>
+    `).join('');
+
+    const totalHtml = `
+      <div class="class-pill class-pill-total">
+        <span>Total: <strong>${grandTotal}</strong> •</span>
+        <span class="cnt-l">♂ ${grandL}</span>
+        <span style="opacity:0.75;">|</span>
+        <span class="cnt-p">♀ ${grandP}</span>
+      </div>
+    `;
+
+    box.innerHTML = pillsHtml + totalHtml;
+  } catch (err) {
+    box.innerHTML = '<div class="class-pill">Gagal memuat rincian kelas.</div>';
+  }
+}
+
+/* ==================== EFEK CAHAYA HALUS MENGIKUTI CURSOR ==================== */
+document.addEventListener('mousemove', e => {
+  const card = e.target.closest('#panel-dashboard .card, #panel-dashboard .stat-card, #panel-dashboard .dash-trophy-banner');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  card.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+
+// Panggil otomatis saat halaman dimuat
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(renderDashClassPills, 600);
+});
