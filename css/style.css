@@ -1378,7 +1378,7 @@ main.content > .view-panel {
 }
 
 /* Sembunyikan maskot di halaman login */
-body:has(#loginScreen:not(.hidden)) .floating-mascot {
+body:has(#loginView:not(.hidden)) .floating-mascot {
   display: none !important;
 }
 
