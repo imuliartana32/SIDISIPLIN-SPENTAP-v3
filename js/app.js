@@ -1,5 +1,5 @@
 /**
- * SIDISIPLIN SPENTAP v3 - Main App Controller (Versi Bersih & Optimal)
+ * SIDISIPLIN SPENTAP v3 - Main App Controller (Versi Final Bersih & Sinkron Backend)
  * File: js/app.js
  */
 
@@ -655,9 +655,9 @@ async function removeStudent(id) {
   } catch (err) {}
 }
 
-/* ==================== CSV SISWA (TEMPLATE, IMPORT, EXPORT) ==================== */
+/* ==================== CSV SISWA (TEMPLATE, IMPORT BULK, EXPORT) ==================== */
 function downloadStudentTemplateCsv() {
-  const csv = '\uFEFFfull_name;class_id;gender;nis;nisn;parent_name;parent_wa\nI Putu Adi Saputra;VIIA;L;456;0012345678;Bapak Adi;081234567890\n';
+  const csv = '\uFEFFfull_name;class_id;gender;nis;nisn;parent_name;whatsapp_number\nI Putu Adi Saputra;VIIA;L;456;0012345678;Bapak Adi;081234567890\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'template_siswa.csv';
@@ -703,46 +703,43 @@ function importStudentCsv(e) {
       return;
     }
 
-    if (!confirm(`Ditemukan ${rows.length} data siswa.\nLanjutkan proses import ke server? (Mohon tunggu sampai selesai)`)) {
+    if (!confirm(`Ditemukan ${rows.length} data siswa.\nLanjutkan proses import sekaligus ke server?`)) {
       e.target.value = '';
       return;
     }
 
-    showToast(`Mulai mengimport ${rows.length} siswa... mohon tunggu.`, 'info');
+    showToast(`Mengimport ${rows.length} siswa sekaligus... mohon tunggu.`, 'info');
 
-    let ok = 0, fail = 0;
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      const payload = {
-        nis: r.nis || '',
-        nisn: r.nisn || '',
-        full_name: r.full_name || '',
-        class_id: r.class_id || '',
-        gender: (r.gender || 'L').toUpperCase(),
-        parent_name: r.parent_name || '',
-        parent_wa: r.parent_wa || ''
-      };
-      try {
-        const res = await apiCall('saveStudent', { payload });
-        if (res && res.success) ok++;
-        else fail++;
-      } catch (err) {
-        fail++;
+    try {
+      const res = await apiCall('importStudentsBulk', {
+        rows: rows.map(r => ({
+          nis: r.nis || '',
+          nisn: r.nisn || '',
+          full_name: r.full_name || '',
+          class_id: r.class_id || '',
+          class_name: r.class_name || r.class_id || '',
+          gender: (r.gender || 'L').toUpperCase(),
+          parent_name: r.parent_name || '',
+          whatsapp_number: r.whatsapp_number || r.parent_wa || ''
+        }))
+      });
+      if (res && res.success) {
+        showToast(res.message || `${rows.length} siswa berhasil diimport!`, 'success');
+      } else {
+        showToast(res?.message || 'Gagal mengimport data siswa.', 'error');
       }
-      if ((i + 1) % 20 === 0 || i === rows.length - 1) {
-        showToast(`Progres import: ${i + 1}/${rows.length} (Berhasil: ${ok}, Gagal: ${fail})`, 'info');
-      }
+    } catch (err) {
+      showToast('Terjadi kesalahan saat mengimport CSV.', 'error');
+    } finally {
+      e.target.value = '';
+      await ensureMaster(true);
+      renderMasterTables();
     }
-
-    e.target.value = '';
-    await ensureMaster(true);
-    renderMasterTables();
-    showToast(`Import selesai! Berhasil: ${ok}, Gagal: ${fail}`, ok > 0 ? 'success' : 'error');
   };
   reader.readAsText(file);
 }
 
-/* ==================== REKAP PRESENSI ==================== */
+/* ==================== REKAP PRESENSI (SINKRON 06_Attendance.gs) ==================== */
 let activeRecapTab = 'persiswa';
 
 function initRecapView() {
@@ -754,8 +751,6 @@ function initRecapView() {
     }
     daySel.innerHTML = opts;
   }
-  const dateEl = document.getElementById('recapDate');
-  if (dateEl && !dateEl.value) dateEl.value = todayIso();
 
   document.getElementById('recapClass').innerHTML =
     State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
@@ -786,30 +781,55 @@ function switchRecapTab(tab) {
 async function loadRecapData() {
   const class_id = document.getElementById('recapClass').value;
   const student_id = document.getElementById('recapStudent').value;
-  const date = document.getElementById('recapDate')?.value || todayIso();
   const area = document.getElementById('recapResultArea');
   area.innerHTML = 'Memuat data rekap...';
 
+  const modeMap = {
+    persiswa: 'student',
+    harian: 'daily',
+    mingguan: 'weekly',
+    bulanan: 'monthly',
+    semester: 'semester'
+  };
+
+  const params = {
+    mode: modeMap[activeRecapTab] || 'student',
+    class_id,
+    student_id,
+    day: document.getElementById('recapDay')?.value || '',
+    week: document.getElementById('recapWeek')?.value || '',
+    month: document.getElementById('recapMonth')?.value || '',
+    year: document.getElementById('recapYear')?.value || '',
+    semester: document.getElementById('recapSemester')?.value || 'Ganjil',
+    academic_year: document.getElementById('recapAcademicYear')?.value || '2026/2027'
+  };
+
   try {
-    const res = await apiCall('getAttendanceRecap', { tab: activeRecapTab, class_id, student_id, date });
+    const res = await apiCall('getAttendanceRecap', { params });
     if (!res || !res.success) {
       area.innerHTML = `<p style="color:var(--text-muted);">${res?.message || 'Belum ada data rekap untuk filter ini.'}</p>`;
       return;
     }
-    const rows = res.rows || [];
+    const rows = res.summary || [];
     if (!rows.length) {
       area.innerHTML = '<p style="color:var(--text-muted);">Tidak ada catatan presensi pada periode ini.</p>';
       return;
     }
     area.innerHTML = `
+      <h4 style="color:#f5c542; margin:0 0 10px;">${res.title || 'Hasil Rekap'} (${res.className || ''})</h4>
       <div class="table-wrap"><table class="table-purple">
-        <thead><tr><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Terlambat</th></tr></thead>
+        <thead>
+          <tr><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Terlambat</th><th>% Hadir</th></tr>
+        </thead>
         <tbody>
           ${rows.map(r => `<tr>
-            <td><strong>${r.name}</strong></td>
-            <td>${r.HADIR || 0}</td><td>${r.SAKIT || 0}</td><td>${r.IZIN || 0}</td>
+            <td><strong>${r.full_name}</strong></td>
+            <td>${r.HADIR || 0}</td>
+            <td>${r.SAKIT || 0}</td>
+            <td>${r.IZIN || 0}</td>
             <td style="color:var(--color-danger)">${r.ALPA || 0}</td>
             <td style="color:#f59e0b">${r.TERLAMBAT || 0}</td>
+            <td><strong>${r.pct || 0}%</strong></td>
           </tr>`).join('')}
         </tbody>
       </table></div>`;
@@ -936,14 +956,14 @@ function renderMasterViolationTables() {
         <td>${d.type_code || '-'}</td>
         <td>${d.description}</td>
         <td><strong>${d.default_points}</strong></td>
-        <td>${d.recommended_followup || '-'}</td>
+        <td>${d.recommended_followup || d.recommended_action || '-'}</td>
         <td><button class="btn-icon-edit" onclick="document.getElementById('vdCode').value='${d.detail_code}';document.getElementById('vdPoints').value='${d.default_points}';document.getElementById('vdDesc').value='${String(d.description).replace(/'/g,"\\'")}';">✏️</button></td>
       </tr>`).join('')
     : '<tr><td colspan="6" class="empty-td">Belum ada uraian pelanggaran.</td></tr>';
 }
 
 function downloadVioTemplateCsv() {
-  const csv = '\uFEFFdetail_code;type_code;description;default_points;recommended_followup\nA1;RG;Terlambat masuk sekolah;5;Teguran lisan\n';
+  const csv = '\uFEFFdetail_code;type_code;description;default_points;recommended_action\nA1;RG;Terlambat masuk sekolah;5;Teguran lisan\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'template_pelanggaran.csv';
@@ -952,8 +972,8 @@ function downloadVioTemplateCsv() {
 
 function exportVioCsv() {
   const rows = (State.master.violationDetails || []).map(d =>
-    `"${d.detail_code}";"${d.type_code}";"${String(d.description).replace(/"/g,'""')}";${d.default_points};"${d.recommended_followup || ''}"`);
-  const csv = '\uFEFFdetail_code;type_code;description;default_points;recommended_followup\n' + rows.join('\n');
+    `"${d.detail_code}";"${d.type_code}";"${String(d.description).replace(/"/g,'""')}";${d.default_points};"${d.recommended_action || d.recommended_followup || ''}"`);
+  const csv = '\uFEFFdetail_code;type_code;description;default_points;recommended_action\n' + rows.join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'master_pelanggaran.csv';
@@ -1168,6 +1188,3 @@ if (Auth.getToken() && Auth.getUser()) {
 } else {
   showLoginView();
 }
-```[cite: 22]
-
-Tinggal buka **`js/app.js`** di GitHub → klik **Edit** → tekan **`Ctrl + A`** → **Delete** → **Paste** kode di atas → klik **Commit changes...**, lalu tekan **`Ctrl + F5`** di browser!
