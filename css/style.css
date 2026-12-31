@@ -1391,3 +1391,13 @@ body:has(.app-shell.sidebar-collapsed) .mascot-left,
 .sidebar-collapsed .mascot-left {
   left: 74px !important;
 }
+
+/* Perbesar & naikkan posisi maskot agar lebih pas */
+.floating-mascot {
+  width: 145px !important;
+  max-height: 260px !important;
+  bottom: 90px !important; /* dinaikkan dari bawah */
+}
+.mascot-right {
+  bottom: 110px !important; /* lebih tinggi dari tombol Musik Off */
+}
