@@ -222,6 +222,7 @@ async function loadDashboard() {
     animateCount('dashStudents', res.stats.totalStudents);
     animateCount('dashUsers', res.stats.totalUsers);
     animateCount('dashAuditCount', res.stats.totalAuditLogs);
+    renderDashClassPills();
 
     const t = res.attendance.today;
     const m = res.attendance.month;
