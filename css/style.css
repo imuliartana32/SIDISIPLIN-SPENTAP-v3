@@ -1162,3 +1162,217 @@ main.content > .view-panel {
   min-width: 0 !important;
   width: 100% !important;
 }
+
+/* ==================== 1. MASKOT BESAR & RUANG KOSONG DASHBOARD ==================== */
+/* Beri margin kiri-kanan pada konten dashboard saat layar lebar agar kartu mengecil & tidak tertimpa maskot */
+@media (min-width: 1180px) {
+  #panel-dashboard {
+    padding-left: 118px !important;
+    padding-right: 118px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+.floating-mascot {
+  width: 122px !important;
+  height: auto !important;
+  max-height: 220px !important;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 20;
+  bottom: 24px !important;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+
+.mascot-left {
+  left: 268px !important; /* tepat di kanan sidebar */
+}
+
+.mascot-right {
+  right: 12px !important;
+  bottom: 64px !important; /* sedikit di atas tombol Musik Off */
+}
+
+/* Jika sidebar sedang dilipat (collapsed), maskot kiri ikut bergeser */
+.sidebar.collapsed ~ .floating-mascot.mascot-left,
+.app-shell.sidebar-collapsed .mascot-left {
+  left: 86px !important;
+}
+
+/* ==================== 2. SIDEBAR TEKS TIDAK MEPET ==================== */
+.sidebar .nav-btn {
+  padding-right: 12px !important;
+  gap: 10px !important;
+}
+
+.sidebar .nav-btn .nav-label {
+  font-size: 0.85rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Jika mau label lebih pendek juga bisa ubah di index.html menjadi "Rekap Presensi" */
+
+/* ==================== 3. SCROLLBAR ELEGAN & HALUS ==================== */
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 197, 66, 0.35) transparent;
+}
+
+/* Chrome / Edge / Safari */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 197, 66, 0.28);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 197, 66, 0.65);
+}
+
+/* Sidebar scrollbar disembunyikan total tapi tetap bisa di-scroll */
+.sidebar {
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ==================== 4. STRIP KARTU JUMLAH SISWA PER KELAS ==================== */
+.class-pills-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: rgba(24, 15, 48, 0.72);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.class-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(45, 27, 88, 0.55);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #f3f0ff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.class-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.45);
+}
+
+.class-pill .cnt-l {
+  color: #38bdf8; /* biru simbol cowok */
+  font-weight: 700;
+}
+
+.class-pill .cnt-p {
+  color: #f472b6; /* pink simbol cewek */
+  font-weight: 700;
+}
+
+.class-pill-total {
+  margin-left: auto;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.65);
+}
+
+.class-pill-total .cnt-l { color: #bae6fd; }
+.class-pill-total .cnt-p { color: #fbcfe8; }
+
+/* ==================== 5. CAHAYA TABURAN TIPIS DI BELAKANG KARTU ==================== */
+#panel-dashboard {
+  position: relative;
+}
+
+#panel-dashboard::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.16), transparent 36%),
+    radial-gradient(circle at 82% 28%, rgba(245, 197, 66, 0.10), transparent 32%),
+    radial-gradient(circle at 50% 68%, rgba(124, 58, 237, 0.13), transparent 40%),
+    radial-gradient(circle at 12% 88%, rgba(245, 197, 66, 0.08), transparent 30%);
+  filter: blur(28px);
+}
+
+#panel-dashboard > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== 6. EFEK CAHAYA HALUS SAAT CURSOR LEWAT (HOVER) ==================== */
+#panel-dashboard .card,
+#panel-dashboard .stat-card,
+#panel-dashboard .dash-trophy-banner,
+#panel-dashboard .class-pills-bar {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+#panel-dashboard .card::after,
+#panel-dashboard .stat-card::after,
+#panel-dashboard .dash-trophy-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(245, 197, 66, 0.16),
+    rgba(168, 85, 247, 0.10) 40%,
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+[data-theme="light"] #panel-dashboard .card::after,
+[data-theme="light"] #panel-dashboard .stat-card::after,
+[data-theme="light"] #panel-dashboard .dash-trophy-banner::after {
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(124, 58, 237, 0.14),
+    rgba(245, 197, 66, 0.12) 45%,
+    transparent 72%
+  );
+}
+
+#panel-dashboard .card:hover::after,
+#panel-dashboard .stat-card:hover::after,
+#panel-dashboard .dash-trophy-banner:hover::after {
+  opacity: 1;
+}
+
+#panel-dashboard .card:hover,
+#panel-dashboard .stat-card:hover {
+  border-color: rgba(245, 197, 66, 0.55) !important;
+  box-shadow: 0 10px 28px rgba(124, 58, 237, 0.28), 0 0 18px rgba(245, 197, 66, 0.12) !important;
+  transform: translateY(-2px);
+}
