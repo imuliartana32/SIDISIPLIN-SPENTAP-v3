@@ -1111,3 +1111,95 @@ document.addEventListener('mousemove', e => {
   card.style.setProperty('--mx', `${e.clientX - r.left}px`);
   card.style.setProperty('--my', `${e.clientY - r.top}px`);
 });
+
+/* ==================== SCANNER KAMERA QR PRESENSI ==================== */
+let qrScannerInstance = null;
+let qrScanBusy = false;
+
+async function startQrScanner() {
+  const resultEl = document.getElementById('qrScanResult');
+  const btnStart = document.getElementById('btnStartQr');
+  const btnStop = document.getElementById('btnStopQr');
+
+  if (typeof Html5Qrcode === 'undefined') {
+    if (resultEl) resultEl.textContent = 'Library QR belum dimuat. Cek script html5-qrcode di index.html.';
+    return;
+  }
+
+  try {
+    if (!qrScannerInstance) {
+      qrScannerInstance = new Html5Qrcode('qrReader');
+    }
+    btnStart?.classList.add('hidden');
+    btnStop?.classList.remove('hidden');
+    if (resultEl) resultEl.textContent = 'Kamera aktif. Arahkan ke Kartu QR siswa...';
+
+    await qrScannerInstance.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      async (decodedText) => {
+        if (qrScanBusy) return;
+        qrScanBusy = true;
+        await handleQrAttendanceScan(decodedText);
+        setTimeout(() => { qrScanBusy = false; }, 2000);
+      },
+      () => {}
+    );
+  } catch (err) {
+    btnStart?.classList.remove('hidden');
+    btnStop?.classList.add('hidden');
+    if (resultEl) resultEl.textContent = 'Gagal membuka kamera. Pastikan izin kamera browser diizinkan.';
+  }
+}
+
+async function stopQrScanner() {
+  const btnStart = document.getElementById('btnStartQr');
+  const btnStop = document.getElementById('btnStopQr');
+  const resultEl = document.getElementById('qrScanResult');
+  try {
+    if (qrScannerInstance && qrScannerInstance.isScanning) {
+      await qrScannerInstance.stop();
+    }
+  } catch (e) {}
+  btnStart?.classList.remove('hidden');
+  btnStop?.classList.add('hidden');
+  if (resultEl) resultEl.textContent = 'Kamera dimatikan.';
+}
+
+async function handleQrAttendanceScan(code) {
+  const resultEl = document.getElementById('qrScanResult');
+  const raw = String(code || '').trim();
+  const students = (State.master && State.master.students) || [];
+
+  // Cocokkan dengan student_id, NIS, atau NISN
+  const std = students.find(s =>
+    String(s.student_id || '') === raw ||
+    String(s.nis || '') === raw ||
+    String(s.nisn || '') === raw
+  );
+
+  if (!std) {
+    showToast(`QR tidak dikenali: ${raw}`, 'warning');
+    if (resultEl) resultEl.innerHTML = `<span style="color:#f87171;">QR tidak ditemukan di data siswa: <strong>${raw}</strong></span>`;
+    return;
+  }
+
+  const dateStr = document.getElementById('attDate')?.value || todayIso();
+  try {
+    const res = await apiCall('saveBulkAttendance', {
+      payload: {
+        class_id: std.class_id,
+        date: dateStr,
+        entries: [{ student_id: std.student_id, status: 'HADIR', notes: 'Scan QR' }]
+      }
+    });
+    if (res && res.success) {
+      showToast(`${std.full_name} berhasil dicatat HADIR!`, 'success');
+      if (resultEl) resultEl.innerHTML = `<span style="color:#4ade80;">✅ <strong>${std.full_name}</strong> (${std.nis || '-'}) tercatat HADIR</span>`;
+    } else {
+      showToast(res?.message || 'Gagal mencatat presensi QR.', 'error');
+    }
+  } catch (e) {
+    showToast('Terjadi kesalahan saat menyimpan presensi QR.', 'error');
+  }
+}
