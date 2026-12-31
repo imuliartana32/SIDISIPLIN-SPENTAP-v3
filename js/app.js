@@ -953,10 +953,12 @@ const csv = '\uFEFFfull_name;class_id;gender;nis;nisn;parent_name;parent_wa\nI P
 }
 
 function exportStudentCsv() {
-  const csv = 'student_id,full_name,class_id,gender,nis,status\n' +
-    (State.master.students || []).map(s => `"${s.student_id}","${s.full_name}","${s.class_id}","${s.gender || ''}","${s.nis || ''}","${s.status || 'AKTIF'}"`).join('\n');
+  const csv = '\uFEFFstudent_id;full_name;class_id;gender;nis;nisn;status\n' +
+    (State.master.students || []).map(s =>
+      `"${s.student_id}";"${s.full_name}";"${s.class_id}";"${s.gender || ''}";"${s.nis || ''}";"${s.nisn || ''}";"${s.status || 'AKTIF'}"`
+    ).join('\n');
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'data_siswa.csv';
   a.click();
 }
@@ -964,7 +966,33 @@ function exportStudentCsv() {
 function importStudentCsv(e) {
   const file = e.target.files?.[0];
   if (!file) return;
-  showToast(`File "${file.name}" dipilih. Siap diproses ke server.`, 'info');
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const text = String(evt.target.result || '').replace(/^\uFEFF/, '').trim();
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) {
+      showToast('File CSV kosong atau tidak memiliki baris data.', 'error');
+      return;
+    }
+
+    // Deteksi otomatis pemisah: titik koma (;) dari Excel atau koma (,)
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const headers = lines[0].split(sep).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+
+    const rows = lines.slice(1).map(line => {
+      const cols = line.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+      const obj = {};
+      headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+      return obj;
+    });
+
+    console.log('Data siswa siap diimport:', rows);
+    showToast(`Berhasil membaca ${rows.length} data siswa dari "${file.name}".`, 'success');
+    // Reset input agar file yang sama bisa dipilih ulang jika perlu
+    e.target.value = '';
+  };
+  reader.readAsText(file);
 }
 
 function importVioCsv(e) {
