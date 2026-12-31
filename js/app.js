@@ -700,7 +700,19 @@ function initRecapView() {
 
 function populateRecapStudents() {
   const cid = document.getElementById('recapClass').value;
-  const list = State.master.students.filter(s => String(s.class_id) === String(cid));
+  const selectedClass = (State.master.classes || []).find(c =>
+    String(c.class_id) === String(cid) || String(c.class_name) === String(cid)
+  );
+  const targetId = String(cid || '').trim().toUpperCase();
+  const targetName = String(selectedClass?.class_name || cid || '').trim().toUpperCase();
+
+  const list = (State.master.students || [])
+    .filter(s => {
+      const sc = String(s.class_id || s.kelas || '').trim().toUpperCase();
+      return sc === targetId || sc === targetName;
+    })
+    .sort((a, b) => String(a.full_name).localeCompare(String(b.full_name)));
+
   document.getElementById('recapStudent').innerHTML = list.length
     ? list.map(s => `<option value="${s.student_id}">${s.full_name}</option>`).join('')
     : '<option value="">-- Tidak ada siswa --</option>';
