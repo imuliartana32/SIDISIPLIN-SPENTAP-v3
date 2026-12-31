@@ -375,8 +375,17 @@ async function loadAttendanceSheet() {
   const dateStr = document.getElementById('attDate').value;
   if (!classId || !dateStr) return showToast('Pilih kelas dan tanggal terlebih dahulu.', 'warning');
 
-  const students = State.master.students
-    .filter(s => String(s.class_id) === String(classId))
+const selectedClass = (State.master.classes || []).find(c =>
+    String(c.class_id) === String(classId) || String(c.class_name) === String(classId)
+  );
+  const targetId = String(classId || '').trim().toUpperCase();
+  const targetName = String(selectedClass?.class_name || classId || '').trim().toUpperCase();
+
+  const students = (State.master.students || [])
+    .filter(s => {
+      const sc = String(s.class_id || s.kelas || '').trim().toUpperCase();
+      return sc === targetId || sc === targetName;
+    })
     .sort((a, b) => String(a.full_name).localeCompare(String(b.full_name)));
 
   let existing = {};
