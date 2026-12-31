@@ -945,7 +945,7 @@ document.getElementById('createUserForm')?.addEventListener('submit', async (e) 
 
 /* ==================== CSV SISWA (TEMPLATE, IMPORT, EXPORT) ==================== */
 function downloadStudentTemplateCsv() {
-  const csv = 'full_name,class_id,gender,nis,parent_name,parent_wa\nI Putu Adi Saputra,VIIA,L,456,Bapak Adi,081234567890\n';
+const csv = '\uFEFFfull_name;class_id;gender;nis;nisn;parent_name;parent_wa\nI Putu Adi Saputra;VIIA;L;456;0012345678;Bapak Adi;081234567890\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = 'template_siswa.csv';
