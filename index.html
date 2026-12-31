@@ -10,7 +10,7 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 <body>
-<!-- HALAMAN LOGIN -->
+  <!-- HALAMAN LOGIN -->
   <section id="loginView" class="login-page">
     <div class="login-split-card">
       <!-- Kolom Kiri: Maskot & Judul -->
@@ -60,7 +60,7 @@
     </div>
   </section>
 
-<!-- APLIKASI UTAMA -->
+  <!-- APLIKASI UTAMA -->
   <div id="appView" class="app-shell hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
@@ -337,12 +337,20 @@
               </div>
               <div class="table-wrap" style="margin-top:14px;">
                 <table class="table-purple">
-                  <thead><tr><th>Nama Siswa</th><th>Status Kehadiran</th><th>Keterangan</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th style="width:48px;">No</th>
+                      <th>Nama Siswa</th>
+                      <th>Status Kehadiran</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
                   <tbody id="attTableBody"></tbody>
                 </table>
               </div>
-              <div style="margin-top:14px;">
-              <button type="button" id="btnSaveAtt" class="btn-gold-pill" style="width:auto; padding:11px 28px;" onclick="saveAttendance()">💾 Simpan Presensi</button>              </div>
+              <div id="attSaveWrap" style="margin-top:14px;">
+                <button type="button" id="btnSaveAtt" class="btn-gold-pill" style="width:auto; padding:11px 28px;" onclick="saveAttendance()">💾 Simpan Presensi</button>
+              </div>
             </div>
             <div id="attQrArea" class="hidden" style="text-align:center; padding:18px;">
               <div style="margin-bottom:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -472,7 +480,7 @@
           </div>
         </section>
 
-        <!-- ==================== 1. PANEL: REKAP PRESENSI SISWA ==================== -->
+        <!-- PANEL: REKAP PRESENSI SISWA -->
         <section id="panel-recap" class="view-panel hidden">
           <div class="card dash-card-glow">
             <h3>📊 Rekap Presensi Siswa</h3>
@@ -551,7 +559,7 @@
           </div>
         </section>
 
-        <!-- ==================== 2. PANEL: PROFIL & PDF ==================== -->
+        <!-- PANEL: PROFIL & PDF -->
         <section id="panel-profile" class="view-panel hidden">
           <div class="card dash-card-glow no-print">
             <h3>👤 Profil & Riwayat Kedisiplinan Siswa</h3>
@@ -575,7 +583,7 @@
           </div>
         </section>
 
-        <!-- ==================== 3. PANEL: PENANGANAN GURU BK ==================== -->
+        <!-- PANEL: PENANGANAN GURU BK -->
         <section id="panel-bk" class="view-panel hidden">
           <div class="card dash-card-glow">
             <h3>🧠 Penanganan Guru BK (Catatan Rahasia)</h3>
@@ -614,7 +622,7 @@
           </div>
         </section>
 
-        <!-- ==================== 4. PANEL: PENANGANAN KESISWAAN ==================== -->
+        <!-- PANEL: PENANGANAN KESISWAAN -->
         <section id="panel-kesiswaan" class="view-panel hidden">
           <div class="card dash-card-glow">
             <h3>📋 Penanganan Kesiswaan</h3>
@@ -654,7 +662,7 @@
           </div>
         </section>
 
-        <!-- ==================== 5. PANEL: MASTER PELANGGARAN ==================== -->
+        <!-- PANEL: MASTER PELANGGARAN -->
         <section id="panel-masterVio" class="view-panel hidden">
           <!-- Tambah / Edit Jenis -->
           <div class="card dash-card-glow">
