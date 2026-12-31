@@ -968,7 +968,7 @@ function importStudentCsv(e) {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = function(evt) {
+  reader.onload = async function(evt) {
     const text = String(evt.target.result || '').replace(/^\uFEFF/, '').trim();
     const lines = text.split(/\r?\n/).filter(Boolean);
     if (lines.length < 2) {
@@ -976,7 +976,6 @@ function importStudentCsv(e) {
       return;
     }
 
-    // Deteksi otomatis pemisah: titik koma (;) dari Excel atau koma (,)
     const sep = lines[0].includes(';') ? ';' : ',';
     const headers = lines[0].split(sep).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
 
@@ -985,12 +984,51 @@ function importStudentCsv(e) {
       const obj = {};
       headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
       return obj;
-    });
+    }).filter(r => r.full_name);
 
-    console.log('Data siswa siap diimport:', rows);
-    showToast(`Berhasil membaca ${rows.length} data siswa dari "${file.name}".`, 'success');
-    // Reset input agar file yang sama bisa dipilih ulang jika perlu
+    if (!rows.length) {
+      showToast('Tidak ada data siswa yang valid di dalam CSV.', 'error');
+      return;
+    }
+
+    if (!confirm(`Ditemukan ${rows.length} data siswa.\nLanjutkan proses import ke server? (Mohon tunggu sampai selesai)`)) {
+      e.target.value = '';
+      return;
+    }
+
+    showToast(`Mulai mengimport ${rows.length} siswa... mohon tunggu.`, 'info');
+
+    let ok = 0;
+    let fail = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const payload = {
+        nis: r.nis || '',
+        nisn: r.nisn || '',
+        full_name: r.full_name || '',
+        class_id: r.class_id || '',
+        gender: (r.gender || 'L').toUpperCase(),
+        parent_name: r.parent_name || '',
+        parent_wa: r.parent_wa || ''
+      };
+
+      try {
+        const res = await apiCall('saveStudent', { payload });
+        if (res && res.success) ok++;
+        else fail++;
+      } catch (err) {
+        fail++;
+      }
+
+      if ((i + 1) % 20 === 0 || i === rows.length - 1) {
+        showToast(`Progres import: ${i + 1}/${rows.length} (Berhasil: ${ok}, Gagal: ${fail})`, 'info');
+      }
+    }
+
     e.target.value = '';
+    await ensureMaster(true);
+    renderMasterTables();
+    showToast(`Import selesai! Berhasil: ${ok}, Gagal: ${fail}`, ok > 0 ? 'success' : 'error');
   };
   reader.readAsText(file);
 }
