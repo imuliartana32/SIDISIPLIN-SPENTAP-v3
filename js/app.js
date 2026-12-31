@@ -792,17 +792,131 @@ async function loadRecapData() {
     semester: 'semester'
   };
 
+function initRecapView() {
+  const now = new Date();
+  const curDay = now.getDate();
+  const curMonth = now.getMonth() + 1;
+  const curYear = now.getFullYear();
+
+  const daySel = document.getElementById('recapDay');
+  if (daySel && daySel.options.length === 0) {
+    daySel.innerHTML = Array.from({ length: 31 }, (_, i) => {
+      const d = i + 1;
+      return `<option value="${d}" ${d === curDay ? 'selected' : ''}>${d}</option>`;
+    }).join('');
+  }
+
+  const weekSel = document.getElementById('recapWeek');
+  if (weekSel && weekSel.options.length === 0) {
+    weekSel.innerHTML = [1, 2, 3, 4, 5].map(w =>
+      `<option value="${w}">Minggu ke-${w}</option>`
+    ).join('');
+  }
+
+  const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const monthSel = document.getElementById('recapMonth');
+  if (monthSel && monthSel.options.length === 0) {
+    monthSel.innerHTML = monthNames.map((name, i) => {
+      const m = i + 1;
+      return `<option value="${m}" ${m === curMonth ? 'selected' : ''}>${name}</option>`;
+    }).join('');
+  }
+
+  const yearSel = document.getElementById('recapYear');
+  if (yearSel && yearSel.options.length === 0) {
+    yearSel.innerHTML = [curYear - 1, curYear, curYear + 1].map(y =>
+      `<option value="${y}" ${y === curYear ? 'selected' : ''}>${y}</option>`
+    ).join('');
+  }
+
+  const semSel = document.getElementById('recapSemester');
+  if (semSel && semSel.options.length === 0) {
+    semSel.innerHTML = `
+      <option value="Ganjil" ${curMonth >= 7 ? 'selected' : ''}>Ganjil</option>
+      <option value="Genap" ${curMonth < 7 ? 'selected' : ''}>Genap</option>
+    `;
+  }
+
+  const aySel = document.getElementById('recapAcademicYear');
+  if (aySel && aySel.options.length === 0) {
+    const startYear = curMonth >= 7 ? curYear : curYear - 1;
+    const curAy = `${startYear}/${startYear + 1}`;
+    const prevAy = `${startYear - 1}/${startYear}`;
+    aySel.innerHTML = `
+      <option value="${curAy}" selected>${curAy}</option>
+      <option value="${prevAy}">${prevAy}</option>
+    `;
+  }
+
+  const classSel = document.getElementById('recapClass');
+  if (classSel) {
+    classSel.innerHTML =
+      State.master.classes.map(c => `<option value="${c.class_id}">${c.class_name}</option>`).join('');
+  }
+  populateRecapStudents();
+  switchRecapTab('persiswa');
+}
+
+async function loadRecapData() {
+  const now = new Date();
+  const class_id = document.getElementById('recapClass')?.value || '';
+  const student_id = document.getElementById('recapStudent')?.value || '';
+  const area = document.getElementById('recapResultArea');
+  area.innerHTML = 'Memuat data rekap...';
+
+  const modeMap = {
+    persiswa: 'student',
+    harian: 'daily',
+    mingguan: 'weekly',
+    bulanan: 'monthly',
+    semester: 'semester'
+  };
+
   const params = {
     mode: modeMap[activeRecapTab] || 'student',
     class_id,
     student_id,
-    day: document.getElementById('recapDay')?.value || '',
-    week: document.getElementById('recapWeek')?.value || '',
-    month: document.getElementById('recapMonth')?.value || '',
-    year: document.getElementById('recapYear')?.value || '',
-    semester: document.getElementById('recapSemester')?.value || 'Ganjil',
+    day: Number(document.getElementById('recapDay')?.value) || now.getDate(),
+    week: Number(document.getElementById('recapWeek')?.value) || Math.ceil(now.getDate() / 7),
+    month: Number(document.getElementById('recapMonth')?.value) || (now.getMonth() + 1),
+    year: Number(document.getElementById('recapYear')?.value) || now.getFullYear(),
+    semester: document.getElementById('recapSemester')?.value || (now.getMonth() + 1 >= 7 ? 'Ganjil' : 'Genap'),
     academic_year: document.getElementById('recapAcademicYear')?.value || '2026/2027'
   };
+
+  try {
+    const res = await apiCall('getAttendanceRecap', { params });
+    if (!res || !res.success) {
+      area.innerHTML = `<p style="color:var(--text-muted);">${res?.message || 'Belum ada data rekap untuk filter ini.'}</p>`;
+      return;
+    }
+    const rows = res.summary || [];
+    if (!rows.length) {
+      area.innerHTML = '<p style="color:var(--text-muted);">Tidak ada catatan presensi pada periode ini.</p>';
+      return;
+    }
+    area.innerHTML = `
+      <h4 style="color:#f5c542; margin:0 0 10px;">${res.title || 'Hasil Rekap'} (${res.className || ''})</h4>
+      <div class="table-wrap"><table class="table-purple">
+        <thead>
+          <tr><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Terlambat</th><th>% Hadir</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `<tr>
+            <td><strong>${r.full_name}</strong></td>
+            <td>${r.HADIR || 0}</td>
+            <td>${r.SAKIT || 0}</td>
+            <td>${r.IZIN || 0}</td>
+            <td style="color:var(--color-danger)">${r.ALPA || 0}</td>
+            <td style="color:#f59e0b">${r.TERLAMBAT || 0}</td>
+            <td><strong>${r.pct || 0}%</strong></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>`;
+  } catch (e) {
+    area.innerHTML = '<p style="color:var(--text-muted);">Gagal memuat rekap dari server.</p>';
+  }
+}
 
   try {
     const res = await apiCall('getAttendanceRecap', { params });
