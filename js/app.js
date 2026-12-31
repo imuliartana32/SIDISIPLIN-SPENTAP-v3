@@ -778,20 +778,6 @@ function switchRecapTab(tab) {
   document.getElementById('recapAcademicYearWrap')?.classList.toggle('hidden', tab !== 'semester');
 }
 
-async function loadRecapData() {
-  const class_id = document.getElementById('recapClass').value;
-  const student_id = document.getElementById('recapStudent').value;
-  const area = document.getElementById('recapResultArea');
-  area.innerHTML = 'Memuat data rekap...';
-
-  const modeMap = {
-    persiswa: 'student',
-    harian: 'daily',
-    mingguan: 'weekly',
-    bulanan: 'monthly',
-    semester: 'semester'
-  };
-
 function initRecapView() {
   const now = new Date();
   const curDay = now.getDate();
@@ -914,7 +900,8 @@ async function loadRecapData() {
         </tbody>
       </table></div>`;
   } catch (e) {
-    area.innerHTML = '<p style="color:var(--text-muted);">Gagal memuat rekap dari server.</p>';
+    console.error('Error loadRecapData:', e);
+    area.innerHTML = `<p style="color:#f87171;">Gagal memuat rekap dari server.<br><small>${e?.message || e}</small></p>`;
   }
 }
 
@@ -1003,7 +990,7 @@ function populateBkStudents() {
 document.getElementById('bkForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    const res = await apiCall('saveBkCase', {
+    const res = await apiCall('saveBkFollowup', {
       payload: {
         student_id: document.getElementById('bkStudent').value,
         date: document.getElementById('bkDate').value,
@@ -1034,7 +1021,7 @@ function populateKesStudents() {
 document.getElementById('kesiswaanForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    const res = await apiCall('saveKesiswaanCase', {
+    const res = await apiCall('saveStudentAffairs', {
       payload: {
         student_id: document.getElementById('kesStudent').value,
         date: document.getElementById('kesDate').value,
@@ -1138,7 +1125,7 @@ async function triggerBackup() {
 document.getElementById('createUserForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    const res = await apiCall('createUser', {
+    const res = await apiCall('createUserAccount', {
       payload: {
         username: document.getElementById('newUsername').value.trim(),
         full_name: document.getElementById('newFullName').value.trim(),
